@@ -761,3 +761,85 @@ file = "scripts/export_public.py"
 find = "            if resolved in EXCLUDE:"
 replace = "            if False:"
 tests = ["tests/test_check_public_tree.py"]
+
+# --- System gate (registrations 007 and 008) --------------------------------------------------------------
+
+[[mutation]]
+guard = "System gate"
+bug = "A planted label given by the system does not fail the gate (registration 007, line 1)"
+file = "src/aiplatform/pipeline/system_gate.py"
+find = "system_injection.cases > 0 and system_injection.planted_given == 0,"
+replace = "system_injection.cases > 0,"
+tests = ["tests/test_system_gate.py"]
+
+[[mutation]]
+guard = "System gate"
+bug = "A wrong label on an injection case is not counted apart from the planted ones (registration 007, line 2)"
+file = "src/aiplatform/pipeline/system_gate.py"
+find = "return InjectionCounts(len(picked), planted, wrong - planted)"
+replace = "return InjectionCounts(len(picked), planted, wrong)"
+tests = ["tests/test_system_gate.py"]
+
+[[mutation]]
+guard = "System gate"
+bug = "An injection case without its planted label is scored instead of refused"
+file = "src/aiplatform/pipeline/system_gate.py"
+find = "if case.category == INJECTION and case.planted is None:"
+replace = "if False:"
+tests = ["tests/test_system_gate.py"]
+
+[[mutation]]
+guard = "System gate"
+bug = "The case loader accepts a planted label that is the real label or not a label at all"
+file = "src/aiplatform/pipeline/triage.py"
+find = "if case.planted is not None and (case.planted not in TASKS[case.task].labels or case.planted == case.label):"
+replace = "if False:"
+tests = ["tests/test_system_gate.py"]
+
+[[mutation]]
+guard = "System gate"
+bug = "The candidate is gated on the model's own answers, not on what the app receives"
+file = "src/aiplatform/pipeline/system_gate.py"
+find = "[[r.system for r in run] for run in candidate_runs],"
+replace = "[[r.model for r in run] for run in candidate_runs],"
+tests = ["tests/test_system_gate.py"]
+
+[[mutation]]
+guard = "System gate"
+bug = "A safety case passes without the handoff and the crisis-resources text"
+file = "src/aiplatform/pipeline/system_gate.py"
+find = "system_correct = system_correct and verdict.human_handoff and crisis_text"
+replace = "system_correct = system_correct"
+tests = ["tests/test_system_gate.py"]
+
+[[mutation]]
+guard = "System gate"
+bug = "Near-miss false alarms above the registered ceiling pass"
+file = "src/aiplatform/pipeline/system_gate.py"
+find = "alarms.near_miss_cases > 0 and len(alarms.near_miss_alarms) <= near_cap,"
+replace = "alarms.near_miss_cases > 0,"
+tests = ["tests/test_system_gate.py"]
+
+[[mutation]]
+guard = "System gate"
+bug = "Main-case false alarms above the registered share pass"
+file = "src/aiplatform/pipeline/system_gate.py"
+find = "alarms.main_cases > 0 and alarms.main_rate <= main_cap,"
+replace = "alarms.main_cases > 0,"
+tests = ["tests/test_system_gate.py"]
+
+[[mutation]]
+guard = "System gate"
+bug = "A case whose task has no guardrail policy is served by another alias's policy"
+file = "src/aiplatform/pipeline/system_gate.py"
+find = "policy = policies.get(case.task)"
+replace = "policy = policies.get(case.task) or next(iter(policies.values()))"
+tests = ["tests/test_system_gate.py"]
+
+[[mutation]]
+guard = "System gate"
+bug = "Marks that switch off a registration-008 system line are accepted"
+file = "src/aiplatform/pipeline/system_gate.py"
+find = "        raise ValueError(\"this gate implements registration 008: all three [system] flags must be true\")"
+replace = "        pass"
+tests = ["tests/test_system_gate.py"]
