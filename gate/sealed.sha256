@@ -1,0 +1,7 @@
+# SHA-256 of the sealed held-out split. The file itself is NOT in this repository (sealed/ is git-ignored).
+# Registered 2026-11-28, before any gateway or pipeline code. 40 cases. Verify on the owner's machine with:
+#   python scripts/check_sealed.py --verify sealed
+c4915c7fcb01e23f13c06e6627d63be89792e34df30e9924bda365ecd4a54812  heldout_cases.jsonl
+# Live gate (registration 004, 2026-11-29): 220 sealed cases built from the pinned public dataset by
+# scripts/build_live_cases.py. Not scored and not read before the held-out step.
+656f3fa8c56783db5f5cbab3cad656e68a393ea6394032406fa02aba92aaf808  live_heldout_cases.jsonl

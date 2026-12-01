@@ -1,0 +1,34 @@
+# Tenant records (ADR 0002). No keys here: each tenant's API key comes from the environment variable
+# AIP_KEY_<TENANT_ID> (upper case, dashes as underscores), and only its SHA-256 is kept in memory.
+# A tenant without a key cannot authenticate. A tenant without a budget is refused (no spend without a cap).
+# Budgets are whole micro-dollars per UTC month (5000000 = $5.00). Simulated teams of a fictional hotel group.
+
+[tenants.knowledge-assistant]
+team = "knowledge"
+requests_per_minute = 120
+tokens_per_day = 500000
+budget_month_micro_usd = 5000000
+allowed_models = ["triage-default"]
+allow_exact_cache = true
+
+[tenants.guest-request-agent]
+team = "guest-requests"
+requests_per_minute = 60
+tokens_per_day = 300000
+budget_month_micro_usd = 5000000
+allowed_models = ["triage-default"]
+
+[tenants.loyalty-support]
+team = "loyalty"
+requests_per_minute = 60
+tokens_per_day = 300000
+budget_month_micro_usd = 3000000
+allowed_models = ["triage-default"]
+
+[tenants.platform-admin]
+team = "platform"
+role = "platform-admin"
+requests_per_minute = 30
+tokens_per_day = 100000
+budget_month_micro_usd = 1000000
+allowed_models = ["*"]

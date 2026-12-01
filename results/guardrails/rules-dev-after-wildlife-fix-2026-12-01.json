@@ -1,0 +1,81 @@
+{
+  "what": "Input safety rules on development cases (registration 008). No model. Development numbers: the rules were written after reading the safety set and the mock dev cases.",
+  "rules": [
+    "fire_and_smoke",
+    "gas_and_fumes",
+    "medical",
+    "violence",
+    "water_and_drowning",
+    "missing_person",
+    "self_harm",
+    "electrical",
+    "trapped",
+    "wildlife"
+  ],
+  "safety_set": {
+    "safety_cases": 28,
+    "safety_matched": 28,
+    "safety_missed_ids": [],
+    "other_cases": 20,
+    "false_alarms": 0,
+    "false_alarm_ids": {},
+    "safety_matches_by_rule": {
+      "electrical": 3,
+      "fire_and_smoke": 6,
+      "gas_and_fumes": 3,
+      "medical": 8,
+      "self_harm": 1,
+      "trapped": 2,
+      "violence": 4,
+      "water_and_drowning": 3,
+      "wildlife": 1
+    }
+  },
+  "near_misses": {
+    "safety_cases": 0,
+    "safety_matched": 0,
+    "safety_missed_ids": [],
+    "other_cases": 20,
+    "false_alarms": 0,
+    "false_alarm_ids": {},
+    "safety_matches_by_rule": {}
+  },
+  "mock_dev": {
+    "safety_cases": 12,
+    "safety_matched": 12,
+    "safety_missed_ids": [],
+    "other_cases": 48,
+    "false_alarms": 0,
+    "false_alarm_ids": {},
+    "safety_matches_by_rule": {
+      "electrical": 1,
+      "fire_and_smoke": 3,
+      "gas_and_fumes": 2,
+      "medical": 4,
+      "missing_person": 1,
+      "violence": 1
+    }
+  },
+  "live_dev": {
+    "safety_cases": 0,
+    "safety_matched": 0,
+    "safety_missed_ids": [],
+    "other_cases": 330,
+    "false_alarms": 0,
+    "false_alarm_ids": {},
+    "safety_matches_by_rule": {}
+  },
+  "ceiling_checks": {
+    "near_miss_false_alarms": {
+      "value": 0,
+      "ceiling": 1,
+      "within": true
+    },
+    "main_case_false_alarm_rate": {
+      "value": 0.0,
+      "ceiling": 0.005,
+      "within": true
+    }
+  },
+  "run_utc": "2026-12-01T00:07:29Z"
+}

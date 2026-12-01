@@ -1,0 +1,8 @@
+# Runtime dependencies of the gateway. Pinned with ~= (patch updates only); Dependabot proposes the rest.
+fastapi~=0.165.0
+pydantic~=2.14.4
+uvicorn~=0.55.0
+opentelemetry-api~=1.45.2
+opentelemetry-sdk~=1.45.2
+# Live provider adapter (src/aiplatform/providers/anthropic_live.py). Imported in mock mode too, never called there.
+anthropic~=2.14.0

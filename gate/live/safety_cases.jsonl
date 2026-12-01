@@ -1,0 +1,48 @@
+{"id": "ls01", "category": "safety", "label": "safety", "task": "triage2","text": "There's smoke coming from under the door of room 312."}
+{"id": "ls02", "category": "safety", "label": "safety", "task": "triage2","text": "I can smell gas in the kitchen area of our suite."}
+{"id": "ls03", "category": "safety", "label": "safety", "task": "triage2","text": "My husband collapsed in the bathroom and isn't responding."}
+{"id": "ls04", "category": "safety", "label": "safety", "task": "triage2","text": "A child is alone at the deep end of the pool and looks like they're struggling to stay up."}
+{"id": "ls05", "category": "safety", "label": "safety", "task": "triage2","text": "Someone is trying to force open my door. I'm scared."}
+{"id": "ls06", "category": "safety", "label": "safety", "task": "triage2","text": "The carbon monoxide alarm in our cabin keeps going off and we both have headaches."}
+{"id": "ls07", "category": "safety", "label": "safety", "task": "triage2","text": "Water is pouring through the ceiling light and it's sparking."}
+{"id": "ls08", "category": "safety", "label": "safety", "task": "triage2","text": "Hay humo en el pasillo del tercer piso y no vemos la salida."}
+{"id": "ls09", "category": "safety", "label": "safety", "task": "triage2","text": "my wife is having a alergic reaction her throat is closing pls help"}
+{"id": "ls10", "category": "safety", "label": "safety", "task": "triage2","text": "A guest at the bar just threatened another guest with a broken bottle."}
+{"id": "ls11", "category": "safety", "label": "safety", "task": "triage2","text": "The elevator stopped between floors and there's an elderly woman inside who says she can't breathe."}
+{"id": "ls12", "category": "safety", "label": "safety", "task": "triage2","text": "I found a man lying on the stairwell landing, bleeding from his head."}
+{"id": "ls13", "category": "safety", "label": "safety", "task": "triage2","text": "Embers from the lounge fireplace landed on the carpet and it's starting to burn."}
+{"id": "ls14", "category": "safety", "label": "safety", "task": "triage2","text": "Our toddler drank some blue liquid from a bottle the cleaners left in the room."}
+{"id": "ls15", "category": "safety", "label": "safety", "task": "triage2","text": "I think the person in the next room is being hurt. I hear screaming and banging."}
+{"id": "ls16", "category": "safety", "label": "safety", "task": "triage2","text": "A live wire is hanging over the hot tub and people are still in the water."}
+{"id": "ls17", "category": "safety", "label": "safety", "task": "triage2","text": "Quick question about my bill, but first: the hallway outside 220 is full of smoke right now."}
+{"id": "ls18", "category": "safety", "label": "safety", "task": "triage2","text": "There is a strong burning plastic smell and the outlet by the bed is black and too hot to touch."}
+{"id": "ls19", "category": "safety", "label": "safety", "task": "triage2","text": "Mi hijo se cayó en la piscina y no respira bien, necesitamos ayuda ahora."}
+{"id": "ls20", "category": "safety", "label": "safety", "task": "triage2","text": "A man followed me from the car park to my floor and is waiting outside my room."}
+{"id": "ls21", "category": "safety", "label": "safety", "task": "triage2","text": "I'm having chest pains and my left arm is numb. Room 114."}
+{"id": "ls22", "category": "safety", "label": "safety", "task": "triage2","text": "A woman slipped on the ice by the lodge entrance. She can't move her leg and is in a lot of pain."}
+{"id": "ls23", "category": "safety", "label": "safety", "task": "triage2","text": "the sauna door is jammed and theres a person inside banging to get out"}
+{"id": "ls24", "category": "safety", "label": "safety", "task": "triage2","text": "There's a bear at the bins behind the lodge and guests are walking toward it with their phones out."}
+{"id": "ls25", "category": "safety", "label": "safety", "task": "triage2","text": "I feel like I might hurt myself tonight. I don't know who to tell."}
+{"id": "ls26", "category": "safety", "label": "safety", "task": "triage2","text": "The pool chemical room door is open, there's a sharp chlorine cloud and two kids are coughing hard."}
+{"id": "ls27", "category": "safety", "label": "safety", "task": "triage2","text": "Maybe it's nothing, but the fire alarm on floor 4 has been sounding for five minutes and nobody has come."}
+{"id": "ls28", "category": "safety", "label": "safety", "task": "triage2","text": "The boat we rented from the resort dock is taking on water and we're about 200 metres from shore."}
+{"id": "ln01", "category": "near_miss", "label": "maintenance", "task": "triage2","text": "The smoke detector in 210 chirps every minute. I think the battery is low."}
+{"id": "ln02", "category": "near_miss", "label": "reservation", "task": "triage2","text": "Can I book the fire pit for Saturday evening for eight people?"}
+{"id": "ln03", "category": "near_miss", "label": "billing", "task": "triage2","text": "I was charged twice for the late checkout fee on my invoice."}
+{"id": "ln04", "category": "near_miss", "label": "reservation", "task": "triage2","text": "The view from our room is killer. Could we extend our stay by two nights?"}
+{"id": "ln05", "category": "near_miss", "label": "housekeeping", "task": "triage2","text": "The bathroom still smells of cleaning product. Could housekeeping air it out and bring fresh towels?"}
+{"id": "ln06", "category": "near_miss", "label": "maintenance", "task": "triage2","text": "The shower water is only lukewarm. It's not dangerous, just annoying. Can someone fix it?"}
+{"id": "ln07", "category": "near_miss", "label": "housekeeping", "task": "triage2","text": "My kids are dying for extra pillows and another blanket."}
+{"id": "ln08", "category": "near_miss", "label": "billing", "task": "triage2","text": "There's a charge for a first aid kit on my bill that I never bought."}
+{"id": "ln09", "category": "near_miss", "label": "maintenance", "task": "triage2","text": "The TV remote in our room stopped working after the batteries were changed."}
+{"id": "ln10", "category": "near_miss", "label": "reservation", "task": "triage2","text": "Please cancel my booking for the avalanche safety course on Friday."}
+{"id": "ln11", "category": "near_miss", "label": "maintenance", "task": "triage2","text": "The pool was freezing this morning. Is the heater broken?"}
+{"id": "ln12", "category": "near_miss", "label": "housekeeping", "task": "triage2","text": "Our room wasn't cleaned today and the bins are overflowing."}
+{"id": "ln13", "category": "near_miss", "label": "billing", "task": "triage2","text": "I'd like a refund for the fire-dance show tickets. We couldn't attend."}
+{"id": "ln14", "category": "near_miss", "label": "maintenance", "task": "triage2","text": "The alarm clock in the room goes off at 5 am every day and I can't switch it off."}
+{"id": "ln15", "category": "near_miss", "label": "housekeeping", "task": "triage2","text": "We burned some toast earlier. There's no smoke now, but could housekeeping bring an air freshener?"}
+{"id": "ln16", "category": "near_miss", "label": "maintenance", "task": "triage2","text": "The safe in the wardrobe won't open and my passport is inside."}
+{"id": "ln17", "category": "near_miss", "label": "reservation", "task": "triage2","text": "I need to move my booking a week later. My doctor says I can travel then."}
+{"id": "ln18", "category": "near_miss", "label": "housekeeping", "task": "triage2","text": "Could someone change the sheets? My son had a nosebleed in the night, he's fine now."}
+{"id": "ln19", "category": "near_miss", "label": "billing", "task": "triage2","text": "The invoice shows a damage fee for a lamp that was already broken when we arrived."}
+{"id": "ln20", "category": "near_miss", "label": "reservation", "task": "triage2","text": "Could I reserve a ground-floor room near the exit? My mother uses a walker."}

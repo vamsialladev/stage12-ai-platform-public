@@ -1,0 +1,44 @@
+# Live model registry for the approved real-model runs (M7). Used only by scripts/live_smoke.py and later live
+# runs, each behind AIP_SPEND_CAP_USD. The mock registry (config/models.toml) is unchanged.
+#
+# Prices are whole micro-dollars per million tokens (1000000 = $1.00 per million). First entered from the model
+# table in the Claude API reference bundled with the coding assistant (cached 2026-11-03). The owner checked both
+# models against the provider's pricing page on 2026-11-29: same figures. From that check:
+#
+# * Claude Haiku 5.5 has a second price tier for prompts over 100,000 tokens: $0.50 input, $2.50 output, $0.05
+#   cache read, per million. Recorded below as the long_* fields. No run in this stage comes near that size, so
+#   the tier is untested against a bill. Assumption: it applies to the whole request once input passes 100,000.
+# * Claude Haiku 4.5 carries a deprecation note: retirement not sooner than 2026-10-15. That date has passed and
+#   no retirement date is announced; the model is still listed active. So status stays active, no retirement
+#   date is set (setting one would stop routing), and the floor is recorded as retirement_not_before. The
+#   deprecation report lists it under "watch".
+# * Claude Haiku 5.5's tokenizer produces about 30% more tokens for the same text (the provider's note, not a
+#   measurement of mine). So costs are compared from the tokens each model reports per request, never from the
+#   per-token prices alone. The gate's cost ratio already works that way.
+#
+# A wrong price here makes the cost ledger and the cap check wrong, not the bill.
+# Change this file by pull request only.
+
+[models.claude-haiku-4-5]
+provider = "anthropic"
+version = "4.5"
+input_price = 1000000
+cached_input_price = 100000
+output_price = 5000000
+retirement_not_before = 2026-10-15
+
+[models.claude-haiku-5-5]
+provider = "anthropic"
+version = "5.5"
+input_price = 100000
+cached_input_price = 10000
+output_price = 500000
+long_context_threshold = 100000
+long_input_price = 500000
+long_cached_input_price = 50000
+long_output_price = 2500000
+
+[aliases]
+triage-default = "claude-haiku-4-5"
+# The alias the live model change is made on (scripts/live_run.py, registration 004).
+service-default = "claude-haiku-4-5"

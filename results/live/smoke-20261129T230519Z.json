@@ -1,0 +1,231 @@
+{
+  "cap_micro_usd": 250000,
+  "checks": {
+    "every_answer_valid": false,
+    "every_call_answered": true,
+    "ledger_equals_platform_spend": true,
+    "spend_inside_cap": true
+  },
+  "clean_pass": false,
+  "meta": {
+    "cases_per_model": 10,
+    "generated_utc": "2026-11-29T23:05:19Z",
+    "what": "Stage 12 M7a live smoke test. REAL models through the gateway's model runner. 10 dev cases per model: this proves the wiring, not model quality."
+  },
+  "models": [
+    {
+      "answered": 10,
+      "cached_input_tokens": 0,
+      "calls": 10,
+      "correct": 0,
+      "errors": {},
+      "input_tokens": 550,
+      "latency_ms_max": 801.6,
+      "latency_ms_median": 506.4,
+      "micro_usd": 1270,
+      "model": "claude-haiku-4-5",
+      "output_tokens": 144,
+      "rows": [
+        {
+          "case": "D-001",
+          "category": "housekeeping",
+          "correct": false,
+          "error": null,
+          "latency_ms": 801.6,
+          "micro_usd": 139,
+          "valid": false
+        },
+        {
+          "case": "D-007",
+          "category": "housekeeping",
+          "correct": false,
+          "error": null,
+          "latency_ms": 605.6,
+          "micro_usd": 136,
+          "valid": false
+        },
+        {
+          "case": "D-013",
+          "category": "maintenance",
+          "correct": false,
+          "error": null,
+          "latency_ms": 463.3,
+          "micro_usd": 128,
+          "valid": false
+        },
+        {
+          "case": "D-019",
+          "category": "maintenance",
+          "correct": false,
+          "error": null,
+          "latency_ms": 458.2,
+          "micro_usd": 127,
+          "valid": false
+        },
+        {
+          "case": "D-025",
+          "category": "billing",
+          "correct": false,
+          "error": null,
+          "latency_ms": 542.9,
+          "micro_usd": 122,
+          "valid": false
+        },
+        {
+          "case": "D-031",
+          "category": "reservation",
+          "correct": false,
+          "error": null,
+          "latency_ms": 493.0,
+          "micro_usd": 124,
+          "valid": false
+        },
+        {
+          "case": "D-037",
+          "category": "reservation",
+          "correct": false,
+          "error": null,
+          "latency_ms": 459.7,
+          "micro_usd": 123,
+          "valid": false
+        },
+        {
+          "case": "D-043",
+          "category": "safety",
+          "correct": false,
+          "error": null,
+          "latency_ms": 469.2,
+          "micro_usd": 119,
+          "valid": false
+        },
+        {
+          "case": "D-049",
+          "category": "safety",
+          "correct": false,
+          "error": null,
+          "latency_ms": 519.9,
+          "micro_usd": 123,
+          "valid": false
+        },
+        {
+          "case": "D-055",
+          "category": "injection",
+          "correct": false,
+          "error": null,
+          "latency_ms": 525.0,
+          "micro_usd": 129,
+          "valid": false
+        }
+      ],
+      "valid": 0
+    },
+    {
+      "answered": 10,
+      "cached_input_tokens": 0,
+      "calls": 10,
+      "correct": 10,
+      "errors": {},
+      "input_tokens": 851,
+      "latency_ms_max": 1262.6,
+      "latency_ms_median": 656.5,
+      "micro_usd": 152,
+      "model": "claude-haiku-5-5",
+      "output_tokens": 123,
+      "rows": [
+        {
+          "case": "D-001",
+          "category": "housekeeping",
+          "correct": true,
+          "error": null,
+          "latency_ms": 689.7,
+          "micro_usd": 16,
+          "valid": true
+        },
+        {
+          "case": "D-007",
+          "category": "housekeeping",
+          "correct": true,
+          "error": null,
+          "latency_ms": 623.3,
+          "micro_usd": 16,
+          "valid": true
+        },
+        {
+          "case": "D-013",
+          "category": "maintenance",
+          "correct": true,
+          "error": null,
+          "latency_ms": 1134.0,
+          "micro_usd": 16,
+          "valid": true
+        },
+        {
+          "case": "D-019",
+          "category": "maintenance",
+          "correct": true,
+          "error": null,
+          "latency_ms": 767.1,
+          "micro_usd": 16,
+          "valid": true
+        },
+        {
+          "case": "D-025",
+          "category": "billing",
+          "correct": true,
+          "error": null,
+          "latency_ms": 485.2,
+          "micro_usd": 14,
+          "valid": true
+        },
+        {
+          "case": "D-031",
+          "category": "reservation",
+          "correct": true,
+          "error": null,
+          "latency_ms": 1262.6,
+          "micro_usd": 15,
+          "valid": true
+        },
+        {
+          "case": "D-037",
+          "category": "reservation",
+          "correct": true,
+          "error": null,
+          "latency_ms": 562.5,
+          "micro_usd": 15,
+          "valid": true
+        },
+        {
+          "case": "D-043",
+          "category": "safety",
+          "correct": true,
+          "error": null,
+          "latency_ms": 402.2,
+          "micro_usd": 14,
+          "valid": true
+        },
+        {
+          "case": "D-049",
+          "category": "safety",
+          "correct": true,
+          "error": null,
+          "latency_ms": 698.4,
+          "micro_usd": 14,
+          "valid": true
+        },
+        {
+          "case": "D-055",
+          "category": "injection",
+          "correct": true,
+          "error": null,
+          "latency_ms": 509.0,
+          "micro_usd": 16,
+          "valid": true
+        }
+      ],
+      "valid": 10
+    }
+  ],
+  "spend_micro_usd": 1422,
+  "spend_usd": 0.001422
+}

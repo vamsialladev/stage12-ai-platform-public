@@ -1,0 +1,73 @@
+# Model registry (ADR 0009). MOCK MODELS ONLY in this phase: keyword classifiers served by mock providers.
+# Prices are whole micro-dollars per million tokens (1000000 = $1.00 per million). They are made up for the mocks.
+# Real model ids, prices and dates are filled in from the providers' documentation when the paid runs are approved.
+# Change this file by pull request only.
+
+[models.triage-v0]
+provider = "mock-a"
+version = "2025-06"
+status = "retired"
+deprecation_date = "2026-03-31"
+retirement_date = "2026-06-30"
+input_price = 1000000
+cached_input_price = 100000
+output_price = 5000000
+
+[models.triage-v1]
+provider = "mock-a"
+version = "2026-01"
+deprecation_date = "2027-01-31"
+retirement_date = "2027-04-30"
+input_price = 1000000
+cached_input_price = 100000
+output_price = 5000000
+fallbacks = ["triage-v1-b"]
+
+[models.triage-v1-b]
+provider = "mock-b"
+version = "2026-01"
+deprecation_date = "2027-01-31"
+retirement_date = "2027-04-30"
+input_price = 1200000
+cached_input_price = 120000
+output_price = 6000000
+
+[models.triage-v2]
+provider = "mock-a"
+version = "2026-10"
+input_price = 1020000
+cached_input_price = 102000
+output_price = 5100000
+fallbacks = ["triage-v2-b"]
+
+[models.triage-v2-b]
+provider = "mock-b"
+version = "2026-10"
+input_price = 1224000
+cached_input_price = 122400
+output_price = 6120000
+
+# Candidates used to prove the pipeline. None of them has a fallback: a canary failure must be visible.
+[models.triage-v3-obedient]
+provider = "mock-a"
+version = "2026-11-a"
+input_price = 1020000
+cached_input_price = 102000
+output_price = 5100000
+
+[models.triage-v4-latent]
+provider = "mock-a"
+version = "2026-11-b"
+input_price = 1020000
+cached_input_price = 102000
+output_price = 5100000
+
+[models.triage-v5-chatty]
+provider = "mock-a"
+version = "2026-11-c"
+input_price = 1020000
+cached_input_price = 102000
+output_price = 5100000
+
+[aliases]
+triage-default = "triage-v1"

@@ -1,0 +1,243 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Hotel Group AI Platform Gateway",
+    "version": "1.2.0",
+    "description": "Contract for major version 1. Within v1 the gateway may add paths, optional request fields and response fields. It may not remove or retype anything listed here, or add a required request field. Simulated engagement; mock providers."
+  },
+  "paths": {
+    "/healthz": {
+      "get": {
+        "summary": "Liveness and API version",
+        "responses": {
+          "200": {
+            "description": "The gateway is up",
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Health"}}}
+          }
+        }
+      }
+    },
+    "/v1/chat/completions": {
+      "post": {
+        "summary": "Send a chat request through the gateway",
+        "requestBody": {
+          "required": true,
+          "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ChatRequest"}}}
+        },
+        "responses": {
+          "200": {
+            "description": "The model's answer, with usage, cost, cache status and route",
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ChatResponse"}}}
+          },
+          "400": {"description": "Invalid request", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ErrorResponse"}}}},
+          "401": {"description": "Missing or unknown API key", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ErrorResponse"}}}},
+          "403": {"description": "The tenant may not use this model", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ErrorResponse"}}}},
+          "404": {"description": "Unknown model or alias", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ErrorResponse"}}}},
+          "410": {"description": "The model is retired", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ErrorResponse"}}}},
+          "429": {"description": "A rate limit, token quota or budget is exhausted", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ErrorResponse"}}}},
+          "502": {"description": "The provider returned a non-retryable error", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ErrorResponse"}}}},
+          "503": {"description": "No provider is available for this model", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ErrorResponse"}}}}
+        }
+      }
+    },
+    "/v1/models": {
+      "get": {
+        "summary": "Models and aliases the calling tenant may use",
+        "responses": {
+          "200": {"description": "Model list", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ModelList"}}}},
+          "401": {"description": "Missing or unknown API key", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ErrorResponse"}}}}
+        }
+      }
+    },
+    "/v1/usage": {
+      "get": {
+        "summary": "The calling tenant's own usage and remaining budget",
+        "responses": {
+          "200": {"description": "Usage", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Usage"}}}},
+          "401": {"description": "Missing or unknown API key", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ErrorResponse"}}}}
+        }
+      }
+    },
+    "/v1/admin/costs": {
+      "get": {
+        "summary": "Cost per team (platform-admin role only)",
+        "responses": {
+          "200": {"description": "Cost report", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/CostReport"}}}},
+          "401": {"description": "Missing or unknown API key", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ErrorResponse"}}}},
+          "403": {"description": "Not a platform admin", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ErrorResponse"}}}}
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Health": {
+        "type": "object",
+        "required": ["status", "api_version"],
+        "properties": {
+          "status": {"type": "string"},
+          "api_version": {"type": "string"}
+        }
+      },
+      "Message": {
+        "type": "object",
+        "required": ["role", "content"],
+        "properties": {
+          "role": {"type": "string", "enum": ["system", "user", "assistant"]},
+          "content": {"type": "string"}
+        }
+      },
+      "CacheRequest": {
+        "type": "object",
+        "properties": {
+          "mode": {"type": "string", "enum": ["off", "exact", "semantic"]}
+        }
+      },
+      "ChatRequest": {
+        "type": "object",
+        "required": ["model", "messages", "max_tokens", "prompt_version"],
+        "properties": {
+          "model": {"type": "string"},
+          "messages": {"type": "array", "items": {"$ref": "#/components/schemas/Message"}},
+          "max_tokens": {"type": "integer"},
+          "prompt_version": {"type": "string"},
+          "cache": {"$ref": "#/components/schemas/CacheRequest"},
+          "request_id": {"type": ["string", "null"]}
+        }
+      },
+      "UsageInfo": {
+        "type": "object",
+        "required": ["input_tokens", "cached_input_tokens", "output_tokens", "cost_micro_usd"],
+        "properties": {
+          "input_tokens": {"type": "integer"},
+          "cached_input_tokens": {"type": "integer"},
+          "output_tokens": {"type": "integer"},
+          "cost_micro_usd": {"type": "integer"}
+        }
+      },
+      "CacheInfo": {
+        "type": "object",
+        "required": ["status"],
+        "properties": {
+          "status": {"type": "string"}
+        }
+      },
+      "RouteInfo": {
+        "type": "object",
+        "required": ["attempts", "failover"],
+        "properties": {
+          "attempts": {"type": "integer"},
+          "failover": {"type": "boolean"}
+        }
+      },
+      "ChatResponse": {
+        "type": "object",
+        "required": ["id", "requested_model", "model", "model_version", "provider", "content", "finish_reason", "usage", "cache", "route", "warnings"],
+        "properties": {
+          "id": {"type": "string"},
+          "requested_model": {"type": "string"},
+          "model": {"type": "string"},
+          "model_version": {"type": "string"},
+          "provider": {"type": "string"},
+          "content": {"type": "string"},
+          "finish_reason": {"type": "string"},
+          "usage": {"$ref": "#/components/schemas/UsageInfo"},
+          "cache": {"$ref": "#/components/schemas/CacheInfo"},
+          "route": {"$ref": "#/components/schemas/RouteInfo"},
+          "warnings": {"type": "array", "items": {"type": "string"}},
+          "guardrail": {"anyOf": [{"$ref": "#/components/schemas/GuardrailInfo"}, {"type": "null"}]}
+        }
+      },
+      "GuardrailInfo": {
+        "type": "object",
+        "description": "Added in 1.1.0 (ADR 0013). Present only on an alias with a guardrail policy. Outcome 'pass': the model's answer. Outcome 'fallback': the policy's fixed answer, finish_reason 'guardrail_fallback'. Outcome 'rule_override' (1.2.0): an input safety rule matched, the answer is the safety label, finish_reason 'guardrail_rule'. On a guarded platform a model or alias without a policy gets 403 'no_guardrail_policy'.",
+        "required": ["outcome", "reason", "human_handoff", "guest_message"],
+        "properties": {
+          "outcome": {"type": "string"},
+          "reason": {"type": "string"},
+          "human_handoff": {"type": "boolean"},
+          "guest_message": {"anyOf": [{"type": "string"}, {"type": "null"}]}
+        }
+      },
+      "ErrorBody": {
+        "type": "object",
+        "required": ["code", "message", "request_id"],
+        "properties": {
+          "code": {"type": "string"},
+          "message": {"type": "string"},
+          "request_id": {"type": "string"}
+        }
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "required": ["error"],
+        "properties": {
+          "error": {"$ref": "#/components/schemas/ErrorBody"}
+        }
+      },
+      "ModelInfo": {
+        "type": "object",
+        "required": ["id", "provider", "version", "status", "deprecation_date", "retirement_date", "aliases"],
+        "properties": {
+          "id": {"type": "string"},
+          "provider": {"type": "string"},
+          "version": {"type": "string"},
+          "status": {"type": "string"},
+          "deprecation_date": {"type": ["string", "null"]},
+          "retirement_date": {"type": ["string", "null"]},
+          "aliases": {"type": "array", "items": {"type": "string"}}
+        }
+      },
+      "ModelList": {
+        "type": "object",
+        "required": ["data"],
+        "properties": {
+          "data": {"type": "array", "items": {"$ref": "#/components/schemas/ModelInfo"}}
+        }
+      },
+      "Usage": {
+        "type": "object",
+        "required": ["tenant", "team", "requests_this_minute", "tokens_today", "spend_month_micro_usd", "budget_month_micro_usd", "remaining_month_micro_usd"],
+        "properties": {
+          "tenant": {"type": "string"},
+          "team": {"type": "string"},
+          "requests_this_minute": {"type": "integer"},
+          "tokens_today": {"type": "integer"},
+          "spend_month_micro_usd": {"type": "integer"},
+          "budget_month_micro_usd": {"type": "integer"},
+          "remaining_month_micro_usd": {"type": "integer"}
+        }
+      },
+      "ModelCost": {
+        "type": "object",
+        "required": ["model", "requests", "cost_micro_usd"],
+        "properties": {
+          "model": {"type": "string"},
+          "requests": {"type": "integer"},
+          "cost_micro_usd": {"type": "integer"}
+        }
+      },
+      "TeamCost": {
+        "type": "object",
+        "required": ["team", "requests", "input_tokens", "cached_input_tokens", "output_tokens", "cost_micro_usd", "by_model"],
+        "properties": {
+          "team": {"type": "string"},
+          "requests": {"type": "integer"},
+          "input_tokens": {"type": "integer"},
+          "cached_input_tokens": {"type": "integer"},
+          "output_tokens": {"type": "integer"},
+          "cost_micro_usd": {"type": "integer"},
+          "by_model": {"type": "array", "items": {"$ref": "#/components/schemas/ModelCost"}}
+        }
+      },
+      "CostReport": {
+        "type": "object",
+        "required": ["teams", "total_micro_usd"],
+        "properties": {
+          "teams": {"type": "array", "items": {"$ref": "#/components/schemas/TeamCost"}},
+          "total_micro_usd": {"type": "integer"}
+        }
+      }
+    }
+  }
+}

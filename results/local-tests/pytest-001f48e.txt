@@ -1,0 +1,74 @@
+============================= test session starts =============================
+platform win32 -- Python 3.12.10, pytest-9.2.0, pluggy-1.7.0
+rootdir: C:\projects\project1\stage12-ai-platform
+configfile: pyproject.toml
+testpaths: tests
+plugins: anyio-4.16.0, platformdirs-4.14.9, cov-7.1.0
+collected 395 items
+
+tests\test_app.py .....                                                  [  1%]
+tests\test_build_live_cases.py ...........                               [  4%]
+tests\test_cache.py ...........................                          [ 10%]
+tests\test_check_sealed.py .......                                       [ 12%]
+tests\test_contract_checker.py ................                          [ 16%]
+tests\test_cost.py ............                                          [ 19%]
+tests\test_deprecation_report.py .....                                   [ 21%]
+tests\test_docs_evidence.py ............................................ [ 32%]
+............                                                             [ 35%]
+tests\test_failover.py ............                                      [ 38%]
+tests\test_gateway_http.py ........                                      [ 40%]
+tests\test_live_provider.py .................................            [ 48%]
+tests\test_live_run.py ............                                      [ 51%]
+tests\test_merge_on_green.py ...............                             [ 55%]
+tests\test_mock_provider.py ..........                                   [ 57%]
+tests\test_mockmodels.py ........                                        [ 60%]
+tests\test_mutation_proof.py ........................................... [ 70%]
+............                                                             [ 73%]
+tests\test_no_spend_without_cap.py ........                              [ 75%]
+tests\test_pipeline_gate.py ...................                          [ 80%]
+tests\test_quota.py .........                                            [ 83%]
+tests\test_registry.py ..............                                    [ 86%]
+tests\test_rollout.py ...............................                    [ 94%]
+tests\test_score_heldout.py ...                                          [ 95%]
+tests\test_smoke.py .                                                    [ 95%]
+tests\test_telemetry.py ......                                           [ 96%]
+tests\test_tenant_isolation.py ............                              [100%]
+
+=============================== tests coverage ================================
+______________ coverage: platform win32, python 3.12.10-final-0 _______________
+
+Name                                         Stmts   Miss Branch BrPart  Cover   Missing
+----------------------------------------------------------------------------------------
+src\aiplatform\__init__.py                       1      0      0      0   100%
+src\aiplatform\app.py                           17      0      2      0   100%
+src\aiplatform\breaker.py                       54      1     14      1    97%   52
+src\aiplatform\cache.py                         91      1     22      1    98%   91
+src\aiplatform\clock.py                         24      0      2      0   100%
+src\aiplatform\contract.py                     129      5     80      6    94%   58-59, 66->65, 68, 91, 139->138, 180
+src\aiplatform\cost.py                          67      0      6      0   100%
+src\aiplatform\demo.py                          40      0      0      0   100%
+src\aiplatform\errors.py                        22      0      0      0   100%
+src\aiplatform\gateway.py                      145      0      6      1    99%   202->205
+src\aiplatform\live.py                          90      6     24      3    92%   125, 128, 141-143, 147
+src\aiplatform\pipeline\__init__.py              0      0      0      0   100%
+src\aiplatform\pipeline\evals.py               105      0      8      0   100%
+src\aiplatform\pipeline\gate.py                 83      0      8      0   100%
+src\aiplatform\pipeline\mockmodels.py           36      0      4      0   100%
+src\aiplatform\pipeline\rollout.py             254      1     46      1    99%   229
+src\aiplatform\pipeline\scenarios.py           146      3     28      3    97%   181, 219, 263
+src\aiplatform\pipeline\triage.py               59      1     14      1    97%   91
+src\aiplatform\providers\__init__.py             0      0      0      0   100%
+src\aiplatform\providers\anthropic_live.py      57      2     20      2    95%   57, 78, 104->107
+src\aiplatform\providers\base.py                39      0      0      0   100%
+src\aiplatform\providers\mock.py                91      0     20      0   100%
+src\aiplatform\quota.py                        126      0     30      2    99%   102->104, 104->106
+src\aiplatform\registry.py                     144      0     46      0   100%
+src\aiplatform\router.py                        81      0      6      0   100%
+src\aiplatform\service.py                      225      2     44      2    99%   315, 318
+src\aiplatform\telemetry.py                     34      0      2      0   100%
+src\aiplatform\tenants.py                       70      0     22      0   100%
+src\aiplatform\tokens.py                        10      0      0      0   100%
+----------------------------------------------------------------------------------------
+TOTAL                                         2240     22    454     23    98%
+Required test coverage of 85.0% reached. Total coverage: 98.26%
+======================= 395 passed in 119.75s (0:01:59) =======================

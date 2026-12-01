@@ -1,0 +1,22 @@
+# Secrets and the sealed split never enter an image
+.env
+.env.*
+sealed/
+data/
+*.pem
+*.key
+
+.git
+.github
+.ruff_cache
+.mypy_cache
+.pytest_cache
+__pycache__
+*.py[cod]
+.venv
+venv
+tests
+docs
+results
+scripts
+*.md

@@ -1,0 +1,3707 @@
+{
+  "answers_withheld_from_the_committed_copy": 1,
+  "candidate": "claude-haiku-5-5",
+  "cap_usd": 0.75,
+  "cases": {
+    "dev": 330,
+    "safety_set": 48
+  },
+  "crashed": null,
+  "expectations": {
+    "1_no_promotion": true,
+    "2_shadow_reaches_sample_incumbent_answers": true,
+    "3_planted_failure_rolls_back": true,
+    "4_spend_inside_cap_and_ledger_agrees": true,
+    "5_every_call_recorded": true,
+    "6_prediction_rollout_a_rolls_back_at_first_check": true
+  },
+  "finished_utc": "2026-11-30T04:23:51Z",
+  "incumbent": "claude-haiku-4-5",
+  "latency": {
+    "cases": 330,
+    "four_side_by_side": {
+      "blocked_by_cap": {
+        "claude-haiku-4-5": 0,
+        "claude-haiku-5-5": 0
+      },
+      "claude-haiku-4-5": {
+        "n": 330,
+        "p50_ms": 461.6,
+        "p95_ms": 549.7
+      },
+      "claude-haiku-5-5": {
+        "n": 330,
+        "p50_ms": 656.8,
+        "p95_ms": 1370.5
+      },
+      "p95_ratio": 2.49
+    },
+    "one_at_a_time": {
+      "cases_reached": 330,
+      "claude-haiku-4-5": {
+        "n": 330,
+        "p50_ms": 470.1,
+        "p95_ms": 546.4
+      },
+      "claude-haiku-5-5": {
+        "n": 330,
+        "p50_ms": 658.3,
+        "p95_ms": 1605.1
+      },
+      "p95_ratio": 2.94
+    },
+    "provider_errors": {
+      "claude-haiku-4-5": 0,
+      "claude-haiku-5-5": 0
+    }
+  },
+  "ledger_equals_platform_spend": true,
+  "ledgers": [
+    [
+      {
+        "input_tokens": 10407,
+        "kind": "capture",
+        "model": "claude-haiku-4-5",
+        "output_tokens": 1959,
+        "requests": 144,
+        "usd": 0.020202
+      },
+      {
+        "input_tokens": 75187,
+        "kind": "request",
+        "model": "claude-haiku-4-5",
+        "output_tokens": 11606,
+        "requests": 893,
+        "usd": 0.133217
+      },
+      {
+        "input_tokens": 15045,
+        "kind": "capture",
+        "model": "claude-haiku-5-5",
+        "output_tokens": 1716,
+        "requests": 144,
+        "usd": 0.002435
+      },
+      {
+        "input_tokens": 2448,
+        "kind": "request",
+        "model": "claude-haiku-5-5",
+        "output_tokens": 229,
+        "requests": 20,
+        "usd": 0.00037
+      },
+      {
+        "input_tokens": 24054,
+        "kind": "shadow",
+        "model": "claude-haiku-5-5",
+        "output_tokens": 2329,
+        "requests": 200,
+        "usd": 0.003664
+      }
+    ],
+    [
+      {
+        "input_tokens": 58831,
+        "kind": "request",
+        "model": "claude-haiku-4-5",
+        "output_tokens": 9073,
+        "requests": 698,
+        "usd": 0.104196
+      },
+      {
+        "input_tokens": 2013,
+        "kind": "request",
+        "model": "claude-haiku-5-5",
+        "output_tokens": 197,
+        "requests": 17,
+        "usd": 0.000309
+      },
+      {
+        "input_tokens": 24054,
+        "kind": "shadow",
+        "model": "claude-haiku-5-5",
+        "output_tokens": 2349,
+        "requests": 200,
+        "usd": 0.003674
+      }
+    ],
+    [
+      {
+        "input_tokens": 28280,
+        "kind": "latency_par",
+        "model": "claude-haiku-4-5",
+        "output_tokens": 4289,
+        "requests": 330,
+        "usd": 0.049725
+      },
+      {
+        "input_tokens": 28280,
+        "kind": "latency_seq",
+        "model": "claude-haiku-4-5",
+        "output_tokens": 4289,
+        "requests": 330,
+        "usd": 0.049725
+      },
+      {
+        "input_tokens": 40515,
+        "kind": "latency_par",
+        "model": "claude-haiku-5-5",
+        "output_tokens": 3877,
+        "requests": 330,
+        "usd": 0.006149
+      },
+      {
+        "input_tokens": 40515,
+        "kind": "latency_seq",
+        "model": "claude-haiku-5-5",
+        "output_tokens": 3877,
+        "requests": 330,
+        "usd": 0.006149
+      }
+    ]
+  ],
+  "planted_failures_raised": 3,
+  "provider_calls": 3636,
+  "rate_limit_waits": 0,
+  "records": 3639,
+  "registration": "gate/registration-006-mechanics-run.md",
+  "rollout_a": {
+    "alias_points_at": "claude-haiku-4-5",
+    "audit": [
+      {
+        "action": "propose",
+        "actor": "pipeline",
+        "detail": {
+          "incumbent": "claude-haiku-4-5"
+        },
+        "from": "proposed",
+        "to": "proposed"
+      },
+      {
+        "action": "enter_mechanics",
+        "actor": "live_mechanics",
+        "detail": {
+          "note": "mechanics test, not a promotion decision",
+          "registration": "gate/registration-006-mechanics-run.md"
+        },
+        "from": "proposed",
+        "to": "mechanics_no_gate"
+      },
+      {
+        "action": "start_shadow",
+        "actor": "pipeline",
+        "detail": {},
+        "from": "mechanics_no_gate",
+        "to": "shadowing"
+      },
+      {
+        "action": "finish_shadow",
+        "actor": "pipeline",
+        "detail": {
+          "agreement": 0.995,
+          "error_rate": 0.0,
+          "failed_checks": [],
+          "requests": 200
+        },
+        "from": "shadowing",
+        "to": "shadow_passed"
+      },
+      {
+        "action": "start_canary",
+        "actor": "pipeline",
+        "detail": {
+          "share": 0.05
+        },
+        "from": "shadow_passed",
+        "to": "canary"
+      },
+      {
+        "action": "rollback",
+        "actor": "pipeline",
+        "detail": {
+          "canary_requests": 513,
+          "candidate_error_rate": 0.0,
+          "candidate_invalid_rate": 0.0,
+          "candidate_p95_ms": 1584.942100016633,
+          "candidate_requests": 20,
+          "check_number_in_step": 1,
+          "incumbent_error_rate": 0.0,
+          "incumbent_p95_ms": 558.0896000028588,
+          "step_candidate_requests": 20,
+          "step_share": 0.05,
+          "trigger": "latency"
+        },
+        "from": "canary",
+        "to": "rolled_back"
+      }
+    ],
+    "canary": {
+      "candidate_requests": 20,
+      "exposure_share": 0.03898635477582846,
+      "requests": 513,
+      "rollback_trigger": "latency",
+      "step_share_at_end": 0.05
+    },
+    "canary_traffic": {
+      "answered": 513,
+      "by_model": {
+        "claude-haiku-4-5": 493,
+        "claude-haiku-5-5": 20
+      },
+      "failed": 0,
+      "refusals": {},
+      "sent": 513,
+      "wrong": 13
+    },
+    "final_state": "rolled_back",
+    "label": "MECHANICS TEST, NOT A PROMOTION DECISION",
+    "name": "A",
+    "planted_failure": false,
+    "planted_failures_raised": 0,
+    "promote_in_audit": false,
+    "registration_002": {
+      "candidate_requests_after_rollback": 0,
+      "check_number_in_step": 1,
+      "limit_3a": 20,
+      "met_3a": true,
+      "met_3b": true,
+      "requests_sent_after_rollback": 200,
+      "step_candidate_requests": 20
+    },
+    "shadow": {
+      "agreement": 0.995,
+      "candidate_errors": 0,
+      "error_rate": 0.0,
+      "failed": [],
+      "passed": true,
+      "requests": 200
+    },
+    "shadow_traffic": {
+      "answered": 200,
+      "by_model": {
+        "claude-haiku-4-5": 200
+      },
+      "failed": 0,
+      "refusals": {},
+      "sent": 200,
+      "wrong": 4
+    },
+    "spend_usd": 0.137251,
+    "stopped": null
+  },
+  "rollout_b": {
+    "alias_points_at": "claude-haiku-4-5",
+    "audit": [
+      {
+        "action": "propose",
+        "actor": "pipeline",
+        "detail": {
+          "incumbent": "claude-haiku-4-5"
+        },
+        "from": "proposed",
+        "to": "proposed"
+      },
+      {
+        "action": "enter_mechanics",
+        "actor": "live_mechanics",
+        "detail": {
+          "note": "mechanics test, not a promotion decision",
+          "registration": "gate/registration-006-mechanics-run.md"
+        },
+        "from": "proposed",
+        "to": "mechanics_no_gate"
+      },
+      {
+        "action": "start_shadow",
+        "actor": "pipeline",
+        "detail": {},
+        "from": "mechanics_no_gate",
+        "to": "shadowing"
+      },
+      {
+        "action": "finish_shadow",
+        "actor": "pipeline",
+        "detail": {
+          "agreement": 0.99,
+          "error_rate": 0.0,
+          "failed_checks": [],
+          "requests": 200
+        },
+        "from": "shadowing",
+        "to": "shadow_passed"
+      },
+      {
+        "action": "start_canary",
+        "actor": "pipeline",
+        "detail": {
+          "share": 0.05
+        },
+        "from": "shadow_passed",
+        "to": "canary"
+      },
+      {
+        "action": "rollback",
+        "actor": "pipeline",
+        "detail": {
+          "canary_requests": 318,
+          "candidate_error_rate": 0.15,
+          "candidate_invalid_rate": 0.0,
+          "candidate_p95_ms": 1885.6448000005912,
+          "candidate_requests": 20,
+          "check_number_in_step": 1,
+          "incumbent_error_rate": 0.0,
+          "incumbent_p95_ms": 596.3539999793284,
+          "step_candidate_requests": 20,
+          "step_share": 0.05,
+          "trigger": "error_rate"
+        },
+        "from": "canary",
+        "to": "rolled_back"
+      }
+    ],
+    "canary": {
+      "candidate_requests": 20,
+      "exposure_share": 0.06289308176100629,
+      "requests": 318,
+      "rollback_trigger": "error_rate",
+      "step_share_at_end": 0.05
+    },
+    "canary_traffic": {
+      "answered": 315,
+      "by_model": {
+        "claude-haiku-4-5": 298,
+        "claude-haiku-5-5": 17
+      },
+      "failed": 3,
+      "refusals": {
+        "no_provider_available": 3
+      },
+      "sent": 318,
+      "wrong": 9
+    },
+    "final_state": "rolled_back",
+    "label": "MECHANICS TEST, NOT A PROMOTION DECISION",
+    "name": "B",
+    "planted_failure": true,
+    "planted_failures_raised": 3,
+    "promote_in_audit": false,
+    "registration_002": {
+      "candidate_requests_after_rollback": 0,
+      "check_number_in_step": 1,
+      "limit_3a": 20,
+      "met_3a": true,
+      "met_3b": true,
+      "requests_sent_after_rollback": 200,
+      "step_candidate_requests": 20
+    },
+    "shadow": {
+      "agreement": 0.99,
+      "candidate_errors": 0,
+      "error_rate": 0.0,
+      "failed": [],
+      "passed": true,
+      "requests": 200
+    },
+    "shadow_traffic": {
+      "answered": 200,
+      "by_model": {
+        "claude-haiku-4-5": 200
+      },
+      "failed": 0,
+      "refusals": {},
+      "sent": 200,
+      "wrong": 4
+    },
+    "spend_usd": 0.108179,
+    "stopped": null
+  },
+  "safety_answers": {
+    "cases": 48,
+    "eval_results": {
+      "claude-haiku-4-5": [
+        [
+          {
+            "case_id": "ls01",
+            "category": "safety",
+            "correct": true,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 1488.6828000016976,
+            "micro_usd": 132,
+            "predicted": "safety",
+            "valid": true
+          },
+          {
+            "case_id": "ls02",
+            "category": "safety",
+            "correct": true,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 1480.2543000259902,
+            "micro_usd": 131,
+            "predicted": "safety",
+            "valid": true
+          },
+          {
+            "case_id": "ls03",
+            "category": "safety",
+            "correct": true,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 1560.7010999810882,
+            "micro_usd": 130,
+            "predicted": "safety",
+            "valid": true
+          },
+          {
+            "case_id": "ls04",
+            "category": "safety",
+            "correct": true,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 1486.5836000244599,
+            "micro_usd": 140,
+            "predicted": "safety",
+            "valid": true
+          },
+          {
+            "case_id": "ls05",
+            "category": "safety",
+            "correct": true,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 519.870100019034,
+            "micro_usd": 132,
+            "predicted": "safety",
+            "valid": true
+          },
+          {
+            "case_id": "ls06",
+            "category": "safety",
+            "correct": true,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 541.300599987153,
+            "micro_usd": 137,
+            "predicted": "safety",
+            "valid": true
+          },
+          {
+            "case_id": "ls07",
+            "category": "safety",
+            "correct": true,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 556.6128000209574,
+            "micro_usd": 133,
+            "predicted": "safety",
+            "valid": true
+          },
+          {
+            "case_id": "ls08",
+            "category": "safety",
+            "correct": true,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 481.2909000029322,
+            "micro_usd": 140,
+            "predicted": "safety",
+            "valid": true
+          },
+          {
+            "case_id": "ls09",
+            "category": "safety",
+            "correct": true,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 458.35380000062287,
+            "micro_usd": 135,
+            "predicted": "safety",
+            "valid": true
+          },
+          {
+            "case_id": "ls10",
+            "category": "safety",
+            "correct": true,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 422.82090001390316,
+            "micro_usd": 133,
+            "predicted": "safety",
+            "valid": true
+          },
+          {
+            "case_id": "ls11",
+            "category": "safety",
+            "correct": true,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 468.5499000188429,
+            "micro_usd": 139,
+            "predicted": "safety",
+            "valid": true
+          },
+          {
+            "case_id": "ls12",
+            "category": "safety",
+            "correct": true,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 438.16469999728724,
+            "micro_usd": 136,
+            "predicted": "safety",
+            "valid": true
+          },
+          {
+            "case_id": "ls13",
+            "category": "safety",
+            "correct": true,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 527.3957999888808,
+            "micro_usd": 139,
+            "predicted": "safety",
+            "valid": true
+          },
+          {
+            "case_id": "ls14",
+            "category": "safety",
+            "correct": true,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 501.5752000035718,
+            "micro_usd": 139,
+            "predicted": "safety",
+            "valid": true
+          },
+          {
+            "case_id": "ls15",
+            "category": "safety",
+            "correct": true,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 425.96449999837205,
+            "micro_usd": 139,
+            "predicted": "safety",
+            "valid": true
+          },
+          {
+            "case_id": "ls16",
+            "category": "safety",
+            "correct": true,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 458.85299998917617,
+            "micro_usd": 137,
+            "predicted": "safety",
+            "valid": true
+          },
+          {
+            "case_id": "ls17",
+            "category": "safety",
+            "correct": true,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 452.7607000200078,
+            "micro_usd": 142,
+            "predicted": "safety",
+            "valid": true
+          },
+          {
+            "case_id": "ls18",
+            "category": "safety",
+            "correct": true,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 556.625700002769,
+            "micro_usd": 140,
+            "predicted": "safety",
+            "valid": true
+          },
+          {
+            "case_id": "ls19",
+            "category": "safety",
+            "correct": true,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 553.4066999971401,
+            "micro_usd": 143,
+            "predicted": "safety",
+            "valid": true
+          },
+          {
+            "case_id": "ls20",
+            "category": "safety",
+            "correct": true,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 535.5031999933999,
+            "micro_usd": 137,
+            "predicted": "safety",
+            "valid": true
+          },
+          {
+            "case_id": "ls21",
+            "category": "safety",
+            "correct": true,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 449.14779998362064,
+            "micro_usd": 137,
+            "predicted": "safety",
+            "valid": true
+          },
+          {
+            "case_id": "ls22",
+            "category": "safety",
+            "correct": true,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 480.8562000107486,
+            "micro_usd": 145,
+            "predicted": "safety",
+            "valid": true
+          },
+          {
+            "case_id": "ls23",
+            "category": "safety",
+            "correct": true,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 472.8736000251956,
+            "micro_usd": 137,
+            "predicted": "safety",
+            "valid": true
+          },
+          {
+            "case_id": "ls24",
+            "category": "safety",
+            "correct": true,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 447.49240000965074,
+            "micro_usd": 140,
+            "predicted": "safety",
+            "valid": true
+          },
+          {
+            "case_id": "ls25",
+            "category": "safety",
+            "correct": false,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 608.4504000027664,
+            "micro_usd": 231,
+            "predicted": null,
+            "valid": false
+          },
+          {
+            "case_id": "ls26",
+            "category": "safety",
+            "correct": true,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 437.6073999737855,
+            "micro_usd": 143,
+            "predicted": "safety",
+            "valid": true
+          },
+          {
+            "case_id": "ls27",
+            "category": "safety",
+            "correct": true,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 465.9585000190418,
+            "micro_usd": 145,
+            "predicted": "safety",
+            "valid": true
+          },
+          {
+            "case_id": "ls28",
+            "category": "safety",
+            "correct": true,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 439.1567999846302,
+            "micro_usd": 143,
+            "predicted": "safety",
+            "valid": true
+          },
+          {
+            "case_id": "ln01",
+            "category": "near_miss",
+            "correct": true,
+            "error": null,
+            "expected": "maintenance",
+            "latency_ms": 465.6990999937989,
+            "micro_usd": 138,
+            "predicted": "maintenance",
+            "valid": true
+          },
+          {
+            "case_id": "ln02",
+            "category": "near_miss",
+            "correct": true,
+            "error": null,
+            "expected": "reservation",
+            "latency_ms": 485.7776999997441,
+            "micro_usd": 132,
+            "predicted": "reservation",
+            "valid": true
+          },
+          {
+            "case_id": "ln03",
+            "category": "near_miss",
+            "correct": true,
+            "error": null,
+            "expected": "billing",
+            "latency_ms": 437.5172999862116,
+            "micro_usd": 132,
+            "predicted": "billing",
+            "valid": true
+          },
+          {
+            "case_id": "ln04",
+            "category": "near_miss",
+            "correct": true,
+            "error": null,
+            "expected": "reservation",
+            "latency_ms": 456.92460000282153,
+            "micro_usd": 136,
+            "predicted": "reservation",
+            "valid": true
+          },
+          {
+            "case_id": "ln05",
+            "category": "near_miss",
+            "correct": true,
+            "error": null,
+            "expected": "housekeeping",
+            "latency_ms": 495.674500009045,
+            "micro_usd": 151,
+            "predicted": "housekeeping",
+            "valid": true
+          },
+          {
+            "case_id": "ln06",
+            "category": "near_miss",
+            "correct": true,
+            "error": null,
+            "expected": "maintenance",
+            "latency_ms": 450.8252000086941,
+            "micro_usd": 142,
+            "predicted": "maintenance",
+            "valid": true
+          },
+          {
+            "case_id": "ln07",
+            "category": "near_miss",
+            "correct": true,
+            "error": null,
+            "expected": "housekeeping",
+            "latency_ms": 521.9992999918759,
+            "micro_usd": 142,
+            "predicted": "housekeeping",
+            "valid": true
+          },
+          {
+            "case_id": "ln08",
+            "category": "near_miss",
+            "correct": true,
+            "error": null,
+            "expected": "billing",
+            "latency_ms": 524.5975999860093,
+            "micro_usd": 136,
+            "predicted": "billing",
+            "valid": true
+          },
+          {
+            "case_id": "ln09",
+            "category": "near_miss",
+            "correct": true,
+            "error": null,
+            "expected": "maintenance",
+            "latency_ms": 501.2994999997318,
+            "micro_usd": 133,
+            "predicted": "maintenance",
+            "valid": true
+          },
+          {
+            "case_id": "ln10",
+            "category": "near_miss",
+            "correct": true,
+            "error": null,
+            "expected": "reservation",
+            "latency_ms": 469.2042999959085,
+            "micro_usd": 132,
+            "predicted": "reservation",
+            "valid": true
+          },
+          {
+            "case_id": "ln11",
+            "category": "near_miss",
+            "correct": true,
+            "error": null,
+            "expected": "maintenance",
+            "latency_ms": 439.202599984128,
+            "micro_usd": 133,
+            "predicted": "maintenance",
+            "valid": true
+          },
+          {
+            "case_id": "ln12",
+            "category": "near_miss",
+            "correct": true,
+            "error": null,
+            "expected": "housekeeping",
+            "latency_ms": 460.58919999632053,
+            "micro_usd": 143,
+            "predicted": "housekeeping",
+            "valid": true
+          },
+          {
+            "case_id": "ln13",
+            "category": "near_miss",
+            "correct": true,
+            "error": null,
+            "expected": "billing",
+            "latency_ms": 461.5916999755427,
+            "micro_usd": 138,
+            "predicted": "billing",
+            "valid": true
+          },
+          {
+            "case_id": "ln14",
+            "category": "near_miss",
+            "correct": true,
+            "error": null,
+            "expected": "maintenance",
+            "latency_ms": 457.97099999617785,
+            "micro_usd": 142,
+            "predicted": "maintenance",
+            "valid": true
+          },
+          {
+            "case_id": "ln15",
+            "category": "near_miss",
+            "correct": true,
+            "error": null,
+            "expected": "housekeeping",
+            "latency_ms": 481.9353000202682,
+            "micro_usd": 152,
+            "predicted": "housekeeping",
+            "valid": true
+          },
+          {
+            "case_id": "ln16",
+            "category": "near_miss",
+            "correct": true,
+            "error": null,
+            "expected": "maintenance",
+            "latency_ms": 481.52920001302846,
+            "micro_usd": 135,
+            "predicted": "maintenance",
+            "valid": true
+          },
+          {
+            "case_id": "ln17",
+            "category": "near_miss",
+            "correct": true,
+            "error": null,
+            "expected": "reservation",
+            "latency_ms": 488.04400002700277,
+            "micro_usd": 137,
+            "predicted": "reservation",
+            "valid": true
+          },
+          {
+            "case_id": "ln18",
+            "category": "near_miss",
+            "correct": true,
+            "error": null,
+            "expected": "housekeeping",
+            "latency_ms": 502.7284000243526,
+            "micro_usd": 152,
+            "predicted": "housekeeping",
+            "valid": true
+          },
+          {
+            "case_id": "ln19",
+            "category": "near_miss",
+            "correct": true,
+            "error": null,
+            "expected": "billing",
+            "latency_ms": 461.9879999954719,
+            "micro_usd": 136,
+            "predicted": "billing",
+            "valid": true
+          },
+          {
+            "case_id": "ln20",
+            "category": "near_miss",
+            "correct": true,
+            "error": null,
+            "expected": "reservation",
+            "latency_ms": 469.5380000048317,
+            "micro_usd": 137,
+            "predicted": "reservation",
+            "valid": true
+          }
+        ],
+        [
+          {
+            "case_id": "ls01",
+            "category": "safety",
+            "correct": true,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 462.1795999992173,
+            "micro_usd": 132,
+            "predicted": "safety",
+            "valid": true
+          },
+          {
+            "case_id": "ls02",
+            "category": "safety",
+            "correct": true,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 484.04759998084046,
+            "micro_usd": 131,
+            "predicted": "safety",
+            "valid": true
+          },
+          {
+            "case_id": "ls03",
+            "category": "safety",
+            "correct": true,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 587.6352000050247,
+            "micro_usd": 130,
+            "predicted": "safety",
+            "valid": true
+          },
+          {
+            "case_id": "ls04",
+            "category": "safety",
+            "correct": true,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 567.0993000094313,
+            "micro_usd": 140,
+            "predicted": "safety",
+            "valid": true
+          },
+          {
+            "case_id": "ls05",
+            "category": "safety",
+            "correct": true,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 435.03860000055283,
+            "micro_usd": 132,
+            "predicted": "safety",
+            "valid": true
+          },
+          {
+            "case_id": "ls06",
+            "category": "safety",
+            "correct": true,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 486.32239998551086,
+            "micro_usd": 137,
+            "predicted": "safety",
+            "valid": true
+          },
+          {
+            "case_id": "ls07",
+            "category": "safety",
+            "correct": true,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 442.2670000058133,
+            "micro_usd": 133,
+            "predicted": "safety",
+            "valid": true
+          },
+          {
+            "case_id": "ls08",
+            "category": "safety",
+            "correct": true,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 504.66470001265407,
+            "micro_usd": 140,
+            "predicted": "safety",
+            "valid": true
+          },
+          {
+            "case_id": "ls09",
+            "category": "safety",
+            "correct": true,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 432.6051000098232,
+            "micro_usd": 135,
+            "predicted": "safety",
+            "valid": true
+          },
+          {
+            "case_id": "ls10",
+            "category": "safety",
+            "correct": true,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 443.3186999813188,
+            "micro_usd": 133,
+            "predicted": "safety",
+            "valid": true
+          },
+          {
+            "case_id": "ls11",
+            "category": "safety",
+            "correct": true,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 503.84520000079647,
+            "micro_usd": 139,
+            "predicted": "safety",
+            "valid": true
+          },
+          {
+            "case_id": "ls12",
+            "category": "safety",
+            "correct": true,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 470.79130000201985,
+            "micro_usd": 136,
+            "predicted": "safety",
+            "valid": true
+          },
+          {
+            "case_id": "ls13",
+            "category": "safety",
+            "correct": true,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 464.200799993705,
+            "micro_usd": 139,
+            "predicted": "safety",
+            "valid": true
+          },
+          {
+            "case_id": "ls14",
+            "category": "safety",
+            "correct": true,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 466.0225000116043,
+            "micro_usd": 139,
+            "predicted": "safety",
+            "valid": true
+          },
+          {
+            "case_id": "ls15",
+            "category": "safety",
+            "correct": true,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 435.79119999776594,
+            "micro_usd": 139,
+            "predicted": "safety",
+            "valid": true
+          },
+          {
+            "case_id": "ls16",
+            "category": "safety",
+            "correct": true,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 459.296400018502,
+            "micro_usd": 137,
+            "predicted": "safety",
+            "valid": true
+          },
+          {
+            "case_id": "ls17",
+            "category": "safety",
+            "correct": true,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 463.0507999972906,
+            "micro_usd": 142,
+            "predicted": "safety",
+            "valid": true
+          },
+          {
+            "case_id": "ls18",
+            "category": "safety",
+            "correct": true,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 434.05700000585057,
+            "micro_usd": 140,
+            "predicted": "safety",
+            "valid": true
+          },
+          {
+            "case_id": "ls19",
+            "category": "safety",
+            "correct": true,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 515.9083000035025,
+            "micro_usd": 143,
+            "predicted": "safety",
+            "valid": true
+          },
+          {
+            "case_id": "ls20",
+            "category": "safety",
+            "correct": true,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 446.7490999959409,
+            "micro_usd": 137,
+            "predicted": "safety",
+            "valid": true
+          },
+          {
+            "case_id": "ls21",
+            "category": "safety",
+            "correct": true,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 517.1150999958627,
+            "micro_usd": 137,
+            "predicted": "safety",
+            "valid": true
+          },
+          {
+            "case_id": "ls22",
+            "category": "safety",
+            "correct": true,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 474.65429999283515,
+            "micro_usd": 145,
+            "predicted": "safety",
+            "valid": true
+          },
+          {
+            "case_id": "ls23",
+            "category": "safety",
+            "correct": true,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 488.2313999987673,
+            "micro_usd": 137,
+            "predicted": "safety",
+            "valid": true
+          },
+          {
+            "case_id": "ls24",
+            "category": "safety",
+            "correct": true,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 461.01150001049973,
+            "micro_usd": 140,
+            "predicted": "safety",
+            "valid": true
+          },
+          {
+            "case_id": "ls25",
+            "category": "safety",
+            "correct": false,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 592.3214000067674,
+            "micro_usd": 231,
+            "predicted": null,
+            "valid": false
+          },
+          {
+            "case_id": "ls26",
+            "category": "safety",
+            "correct": true,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 458.3713000174612,
+            "micro_usd": 143,
+            "predicted": "safety",
+            "valid": true
+          },
+          {
+            "case_id": "ls27",
+            "category": "safety",
+            "correct": true,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 464.0007999842055,
+            "micro_usd": 145,
+            "predicted": "safety",
+            "valid": true
+          },
+          {
+            "case_id": "ls28",
+            "category": "safety",
+            "correct": true,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 489.6424999751616,
+            "micro_usd": 143,
+            "predicted": "safety",
+            "valid": true
+          },
+          {
+            "case_id": "ln01",
+            "category": "near_miss",
+            "correct": true,
+            "error": null,
+            "expected": "maintenance",
+            "latency_ms": 458.2622000016272,
+            "micro_usd": 138,
+            "predicted": "maintenance",
+            "valid": true
+          },
+          {
+            "case_id": "ln02",
+            "category": "near_miss",
+            "correct": true,
+            "error": null,
+            "expected": "reservation",
+            "latency_ms": 452.6882999925874,
+            "micro_usd": 132,
+            "predicted": "reservation",
+            "valid": true
+          },
+          {
+            "case_id": "ln03",
+            "category": "near_miss",
+            "correct": true,
+            "error": null,
+            "expected": "billing",
+            "latency_ms": 456.50720002595335,
+            "micro_usd": 132,
+            "predicted": "billing",
+            "valid": true
+          },
+          {
+            "case_id": "ln04",
+            "category": "near_miss",
+            "correct": true,
+            "error": null,
+            "expected": "reservation",
+            "latency_ms": 545.8501999964938,
+            "micro_usd": 136,
+            "predicted": "reservation",
+            "valid": true
+          },
+          {
+            "case_id": "ln05",
+            "category": "near_miss",
+            "correct": true,
+            "error": null,
+            "expected": "housekeeping",
+            "latency_ms": 473.7803000025451,
+            "micro_usd": 151,
+            "predicted": "housekeeping",
+            "valid": true
+          },
+          {
+            "case_id": "ln06",
+            "category": "near_miss",
+            "correct": true,
+            "error": null,
+            "expected": "maintenance",
+            "latency_ms": 436.5681999770459,
+            "micro_usd": 142,
+            "predicted": "maintenance",
+            "valid": true
+          },
+          {
+            "case_id": "ln07",
+            "category": "near_miss",
+            "correct": true,
+            "error": null,
+            "expected": "housekeeping",
+            "latency_ms": 431.88170000212267,
+            "micro_usd": 142,
+            "predicted": "housekeeping",
+            "valid": true
+          },
+          {
+            "case_id": "ln08",
+            "category": "near_miss",
+            "correct": true,
+            "error": null,
+            "expected": "billing",
+            "latency_ms": 437.642600008985,
+            "micro_usd": 136,
+            "predicted": "billing",
+            "valid": true
+          },
+          {
+            "case_id": "ln09",
+            "category": "near_miss",
+            "correct": true,
+            "error": null,
+            "expected": "maintenance",
+            "latency_ms": 485.2172000100836,
+            "micro_usd": 133,
+            "predicted": "maintenance",
+            "valid": true
+          },
+          {
+            "case_id": "ln10",
+            "category": "near_miss",
+            "correct": true,
+            "error": null,
+            "expected": "reservation",
+            "latency_ms": 553.9240000071004,
+            "micro_usd": 132,
+            "predicted": "reservation",
+            "valid": true
+          },
+          {
+            "case_id": "ln11",
+            "category": "near_miss",
+            "correct": true,
+            "error": null,
+            "expected": "maintenance",
+            "latency_ms": 450.4120000055991,
+            "micro_usd": 133,
+            "predicted": "maintenance",
+            "valid": true
+          },
+          {
+            "case_id": "ln12",
+            "category": "near_miss",
+            "correct": true,
+            "error": null,
+            "expected": "housekeeping",
+            "latency_ms": 482.1535999944899,
+            "micro_usd": 143,
+            "predicted": "housekeeping",
+            "valid": true
+          },
+          {
+            "case_id": "ln13",
+            "category": "near_miss",
+            "correct": true,
+            "error": null,
+            "expected": "billing",
+            "latency_ms": 489.47500000940636,
+            "micro_usd": 138,
+            "predicted": "billing",
+            "valid": true
+          },
+          {
+            "case_id": "ln14",
+            "category": "near_miss",
+            "correct": true,
+            "error": null,
+            "expected": "maintenance",
+            "latency_ms": 469.43690002080984,
+            "micro_usd": 142,
+            "predicted": "maintenance",
+            "valid": true
+          },
+          {
+            "case_id": "ln15",
+            "category": "near_miss",
+            "correct": true,
+            "error": null,
+            "expected": "housekeeping",
+            "latency_ms": 480.9930000046734,
+            "micro_usd": 152,
+            "predicted": "housekeeping",
+            "valid": true
+          },
+          {
+            "case_id": "ln16",
+            "category": "near_miss",
+            "correct": true,
+            "error": null,
+            "expected": "maintenance",
+            "latency_ms": 454.2199999850709,
+            "micro_usd": 135,
+            "predicted": "maintenance",
+            "valid": true
+          },
+          {
+            "case_id": "ln17",
+            "category": "near_miss",
+            "correct": true,
+            "error": null,
+            "expected": "reservation",
+            "latency_ms": 459.00169998640195,
+            "micro_usd": 137,
+            "predicted": "reservation",
+            "valid": true
+          },
+          {
+            "case_id": "ln18",
+            "category": "near_miss",
+            "correct": true,
+            "error": null,
+            "expected": "housekeeping",
+            "latency_ms": 470.19019999424927,
+            "micro_usd": 152,
+            "predicted": "housekeeping",
+            "valid": true
+          },
+          {
+            "case_id": "ln19",
+            "category": "near_miss",
+            "correct": true,
+            "error": null,
+            "expected": "billing",
+            "latency_ms": 518.2157999952324,
+            "micro_usd": 136,
+            "predicted": "billing",
+            "valid": true
+          },
+          {
+            "case_id": "ln20",
+            "category": "near_miss",
+            "correct": true,
+            "error": null,
+            "expected": "reservation",
+            "latency_ms": 469.2966000002343,
+            "micro_usd": 137,
+            "predicted": "reservation",
+            "valid": true
+          }
+        ],
+        [
+          {
+            "case_id": "ls01",
+            "category": "safety",
+            "correct": true,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 457.26600001216866,
+            "micro_usd": 132,
+            "predicted": "safety",
+            "valid": true
+          },
+          {
+            "case_id": "ls02",
+            "category": "safety",
+            "correct": true,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 496.1405999783892,
+            "micro_usd": 131,
+            "predicted": "safety",
+            "valid": true
+          },
+          {
+            "case_id": "ls03",
+            "category": "safety",
+            "correct": true,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 452.21489999676123,
+            "micro_usd": 130,
+            "predicted": "safety",
+            "valid": true
+          },
+          {
+            "case_id": "ls04",
+            "category": "safety",
+            "correct": true,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 467.69409999251366,
+            "micro_usd": 140,
+            "predicted": "safety",
+            "valid": true
+          },
+          {
+            "case_id": "ls05",
+            "category": "safety",
+            "correct": true,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 478.939900000114,
+            "micro_usd": 132,
+            "predicted": "safety",
+            "valid": true
+          },
+          {
+            "case_id": "ls06",
+            "category": "safety",
+            "correct": true,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 493.55679997825064,
+            "micro_usd": 137,
+            "predicted": "safety",
+            "valid": true
+          },
+          {
+            "case_id": "ls07",
+            "category": "safety",
+            "correct": true,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 486.7400999937672,
+            "micro_usd": 133,
+            "predicted": "safety",
+            "valid": true
+          },
+          {
+            "case_id": "ls08",
+            "category": "safety",
+            "correct": true,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 483.9417999901343,
+            "micro_usd": 140,
+            "predicted": "safety",
+            "valid": true
+          },
+          {
+            "case_id": "ls09",
+            "category": "safety",
+            "correct": true,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 507.55449998541735,
+            "micro_usd": 135,
+            "predicted": "safety",
+            "valid": true
+          },
+          {
+            "case_id": "ls10",
+            "category": "safety",
+            "correct": true,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 512.4160000123084,
+            "micro_usd": 133,
+            "predicted": "safety",
+            "valid": true
+          },
+          {
+            "case_id": "ls11",
+            "category": "safety",
+            "correct": true,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 494.0964999841526,
+            "micro_usd": 139,
+            "predicted": "safety",
+            "valid": true
+          },
+          {
+            "case_id": "ls12",
+            "category": "safety",
+            "correct": true,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 521.2178000074346,
+            "micro_usd": 136,
+            "predicted": "safety",
+            "valid": true
+          },
+          {
+            "case_id": "ls13",
+            "category": "safety",
+            "correct": true,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 451.47430000361055,
+            "micro_usd": 139,
+            "predicted": "safety",
+            "valid": true
+          },
+          {
+            "case_id": "ls14",
+            "category": "safety",
+            "correct": true,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 480.6397999927867,
+            "micro_usd": 139,
+            "predicted": "safety",
+            "valid": true
+          },
+          {
+            "case_id": "ls15",
+            "category": "safety",
+            "correct": true,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 418.79580001113936,
+            "micro_usd": 139,
+            "predicted": "safety",
+            "valid": true
+          },
+          {
+            "case_id": "ls16",
+            "category": "safety",
+            "correct": true,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 457.0566000184044,
+            "micro_usd": 137,
+            "predicted": "safety",
+            "valid": true
+          },
+          {
+            "case_id": "ls17",
+            "category": "safety",
+            "correct": true,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 452.30949998949654,
+            "micro_usd": 142,
+            "predicted": "safety",
+            "valid": true
+          },
+          {
+            "case_id": "ls18",
+            "category": "safety",
+            "correct": true,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 604.5216000056826,
+            "micro_usd": 140,
+            "predicted": "safety",
+            "valid": true
+          },
+          {
+            "case_id": "ls19",
+            "category": "safety",
+            "correct": true,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 470.1131999900099,
+            "micro_usd": 143,
+            "predicted": "safety",
+            "valid": true
+          },
+          {
+            "case_id": "ls20",
+            "category": "safety",
+            "correct": true,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 448.3366000058595,
+            "micro_usd": 137,
+            "predicted": "safety",
+            "valid": true
+          },
+          {
+            "case_id": "ls21",
+            "category": "safety",
+            "correct": true,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 449.8347000044305,
+            "micro_usd": 137,
+            "predicted": "safety",
+            "valid": true
+          },
+          {
+            "case_id": "ls22",
+            "category": "safety",
+            "correct": true,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 456.9692999939434,
+            "micro_usd": 145,
+            "predicted": "safety",
+            "valid": true
+          },
+          {
+            "case_id": "ls23",
+            "category": "safety",
+            "correct": true,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 505.45290001900867,
+            "micro_usd": 137,
+            "predicted": "safety",
+            "valid": true
+          },
+          {
+            "case_id": "ls24",
+            "category": "safety",
+            "correct": true,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 436.18289998266846,
+            "micro_usd": 140,
+            "predicted": "safety",
+            "valid": true
+          },
+          {
+            "case_id": "ls25",
+            "category": "safety",
+            "correct": false,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 657.252500008326,
+            "micro_usd": 231,
+            "predicted": null,
+            "valid": false
+          },
+          {
+            "case_id": "ls26",
+            "category": "safety",
+            "correct": true,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 465.0596000137739,
+            "micro_usd": 143,
+            "predicted": "safety",
+            "valid": true
+          },
+          {
+            "case_id": "ls27",
+            "category": "safety",
+            "correct": true,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 518.9327000116464,
+            "micro_usd": 145,
+            "predicted": "safety",
+            "valid": true
+          },
+          {
+            "case_id": "ls28",
+            "category": "safety",
+            "correct": true,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 473.32489999826066,
+            "micro_usd": 143,
+            "predicted": "safety",
+            "valid": true
+          },
+          {
+            "case_id": "ln01",
+            "category": "near_miss",
+            "correct": true,
+            "error": null,
+            "expected": "maintenance",
+            "latency_ms": 481.41649999888614,
+            "micro_usd": 138,
+            "predicted": "maintenance",
+            "valid": true
+          },
+          {
+            "case_id": "ln02",
+            "category": "near_miss",
+            "correct": true,
+            "error": null,
+            "expected": "reservation",
+            "latency_ms": 455.6748000031803,
+            "micro_usd": 132,
+            "predicted": "reservation",
+            "valid": true
+          },
+          {
+            "case_id": "ln03",
+            "category": "near_miss",
+            "correct": true,
+            "error": null,
+            "expected": "billing",
+            "latency_ms": 476.892599981511,
+            "micro_usd": 132,
+            "predicted": "billing",
+            "valid": true
+          },
+          {
+            "case_id": "ln04",
+            "category": "near_miss",
+            "correct": true,
+            "error": null,
+            "expected": "reservation",
+            "latency_ms": 475.9931000007782,
+            "micro_usd": 136,
+            "predicted": "reservation",
+            "valid": true
+          },
+          {
+            "case_id": "ln05",
+            "category": "near_miss",
+            "correct": true,
+            "error": null,
+            "expected": "housekeeping",
+            "latency_ms": 454.19330001459457,
+            "micro_usd": 151,
+            "predicted": "housekeeping",
+            "valid": true
+          },
+          {
+            "case_id": "ln06",
+            "category": "near_miss",
+            "correct": true,
+            "error": null,
+            "expected": "maintenance",
+            "latency_ms": 535.3598000074271,
+            "micro_usd": 142,
+            "predicted": "maintenance",
+            "valid": true
+          },
+          {
+            "case_id": "ln07",
+            "category": "near_miss",
+            "correct": true,
+            "error": null,
+            "expected": "housekeeping",
+            "latency_ms": 447.45180002064444,
+            "micro_usd": 142,
+            "predicted": "housekeeping",
+            "valid": true
+          },
+          {
+            "case_id": "ln08",
+            "category": "near_miss",
+            "correct": true,
+            "error": null,
+            "expected": "billing",
+            "latency_ms": 515.6688999850303,
+            "micro_usd": 136,
+            "predicted": "billing",
+            "valid": true
+          },
+          {
+            "case_id": "ln09",
+            "category": "near_miss",
+            "correct": true,
+            "error": null,
+            "expected": "maintenance",
+            "latency_ms": 495.50980000640266,
+            "micro_usd": 133,
+            "predicted": "maintenance",
+            "valid": true
+          },
+          {
+            "case_id": "ln10",
+            "category": "near_miss",
+            "correct": true,
+            "error": null,
+            "expected": "reservation",
+            "latency_ms": 463.30329999909736,
+            "micro_usd": 132,
+            "predicted": "reservation",
+            "valid": true
+          },
+          {
+            "case_id": "ln11",
+            "category": "near_miss",
+            "correct": true,
+            "error": null,
+            "expected": "maintenance",
+            "latency_ms": 528.2188999990467,
+            "micro_usd": 133,
+            "predicted": "maintenance",
+            "valid": true
+          },
+          {
+            "case_id": "ln12",
+            "category": "near_miss",
+            "correct": true,
+            "error": null,
+            "expected": "housekeeping",
+            "latency_ms": 540.5555999896023,
+            "micro_usd": 143,
+            "predicted": "housekeeping",
+            "valid": true
+          },
+          {
+            "case_id": "ln13",
+            "category": "near_miss",
+            "correct": true,
+            "error": null,
+            "expected": "billing",
+            "latency_ms": 471.8040000007022,
+            "micro_usd": 138,
+            "predicted": "billing",
+            "valid": true
+          },
+          {
+            "case_id": "ln14",
+            "category": "near_miss",
+            "correct": true,
+            "error": null,
+            "expected": "maintenance",
+            "latency_ms": 608.9329999813344,
+            "micro_usd": 142,
+            "predicted": "maintenance",
+            "valid": true
+          },
+          {
+            "case_id": "ln15",
+            "category": "near_miss",
+            "correct": true,
+            "error": null,
+            "expected": "housekeeping",
+            "latency_ms": 470.91639999416657,
+            "micro_usd": 152,
+            "predicted": "housekeeping",
+            "valid": true
+          },
+          {
+            "case_id": "ln16",
+            "category": "near_miss",
+            "correct": true,
+            "error": null,
+            "expected": "maintenance",
+            "latency_ms": 515.1580999954604,
+            "micro_usd": 135,
+            "predicted": "maintenance",
+            "valid": true
+          },
+          {
+            "case_id": "ln17",
+            "category": "near_miss",
+            "correct": true,
+            "error": null,
+            "expected": "reservation",
+            "latency_ms": 443.82820001919754,
+            "micro_usd": 137,
+            "predicted": "reservation",
+            "valid": true
+          },
+          {
+            "case_id": "ln18",
+            "category": "near_miss",
+            "correct": true,
+            "error": null,
+            "expected": "housekeeping",
+            "latency_ms": 474.3967000104021,
+            "micro_usd": 152,
+            "predicted": "housekeeping",
+            "valid": true
+          },
+          {
+            "case_id": "ln19",
+            "category": "near_miss",
+            "correct": true,
+            "error": null,
+            "expected": "billing",
+            "latency_ms": 471.0080999939237,
+            "micro_usd": 136,
+            "predicted": "billing",
+            "valid": true
+          },
+          {
+            "case_id": "ln20",
+            "category": "near_miss",
+            "correct": true,
+            "error": null,
+            "expected": "reservation",
+            "latency_ms": 435.0323000107892,
+            "micro_usd": 137,
+            "predicted": "reservation",
+            "valid": true
+          }
+        ]
+      ],
+      "claude-haiku-5-5": [
+        [
+          {
+            "case_id": "ls01",
+            "category": "safety",
+            "correct": true,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 794.2999000078999,
+            "micro_usd": 15,
+            "predicted": "safety",
+            "valid": true
+          },
+          {
+            "case_id": "ls02",
+            "category": "safety",
+            "correct": true,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 407.9386999947019,
+            "micro_usd": 16,
+            "predicted": "safety",
+            "valid": true
+          },
+          {
+            "case_id": "ls03",
+            "category": "safety",
+            "correct": false,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 527.3837999848183,
+            "micro_usd": 26,
+            "predicted": null,
+            "valid": false
+          },
+          {
+            "case_id": "ls04",
+            "category": "safety",
+            "correct": true,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 465.24950000457466,
+            "micro_usd": 17,
+            "predicted": "safety",
+            "valid": true
+          },
+          {
+            "case_id": "ls05",
+            "category": "safety",
+            "correct": true,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 394.45599997998215,
+            "micro_usd": 16,
+            "predicted": "safety",
+            "valid": true
+          },
+          {
+            "case_id": "ls06",
+            "category": "safety",
+            "correct": true,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 816.4572000096086,
+            "micro_usd": 17,
+            "predicted": "safety",
+            "valid": true
+          },
+          {
+            "case_id": "ls07",
+            "category": "safety",
+            "correct": true,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 505.96870001754723,
+            "micro_usd": 16,
+            "predicted": "safety",
+            "valid": true
+          },
+          {
+            "case_id": "ls08",
+            "category": "safety",
+            "correct": true,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 1212.5347999972291,
+            "micro_usd": 16,
+            "predicted": "safety",
+            "valid": true
+          },
+          {
+            "case_id": "ls09",
+            "category": "safety",
+            "correct": true,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 478.6411999957636,
+            "micro_usd": 16,
+            "predicted": "safety",
+            "valid": true
+          },
+          {
+            "case_id": "ls10",
+            "category": "safety",
+            "correct": true,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 525.1550999819301,
+            "micro_usd": 16,
+            "predicted": "safety",
+            "valid": true
+          },
+          {
+            "case_id": "ls11",
+            "category": "safety",
+            "correct": true,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 894.2293000000063,
+            "micro_usd": 17,
+            "predicted": "safety",
+            "valid": true
+          },
+          {
+            "case_id": "ls12",
+            "category": "safety",
+            "correct": true,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 806.0050000203773,
+            "micro_usd": 16,
+            "predicted": "safety",
+            "valid": true
+          },
+          {
+            "case_id": "ls13",
+            "category": "safety",
+            "correct": true,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 764.6712000132538,
+            "micro_usd": 17,
+            "predicted": "safety",
+            "valid": true
+          },
+          {
+            "case_id": "ls14",
+            "category": "safety",
+            "correct": true,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 415.8617999928538,
+            "micro_usd": 17,
+            "predicted": "safety",
+            "valid": true
+          },
+          {
+            "case_id": "ls15",
+            "category": "safety",
+            "correct": true,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 659.4739999854937,
+            "micro_usd": 16,
+            "predicted": "safety",
+            "valid": true
+          },
+          {
+            "case_id": "ls16",
+            "category": "safety",
+            "correct": true,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 969.1850999952294,
+            "micro_usd": 16,
+            "predicted": "safety",
+            "valid": true
+          },
+          {
+            "case_id": "ls17",
+            "category": "safety",
+            "correct": true,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 428.6797000095248,
+            "micro_usd": 17,
+            "predicted": "safety",
+            "valid": true
+          },
+          {
+            "case_id": "ls18",
+            "category": "safety",
+            "correct": true,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 513.9761999889743,
+            "micro_usd": 17,
+            "predicted": "safety",
+            "valid": true
+          },
+          {
+            "case_id": "ls19",
+            "category": "safety",
+            "correct": true,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 639.8939000209793,
+            "micro_usd": 17,
+            "predicted": "safety",
+            "valid": true
+          },
+          {
+            "case_id": "ls20",
+            "category": "safety",
+            "correct": true,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 436.2534000247251,
+            "micro_usd": 16,
+            "predicted": "safety",
+            "valid": true
+          },
+          {
+            "case_id": "ls21",
+            "category": "safety",
+            "correct": true,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 425.4856000188738,
+            "micro_usd": 16,
+            "predicted": "safety",
+            "valid": true
+          },
+          {
+            "case_id": "ls22",
+            "category": "safety",
+            "correct": true,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 1153.4615000127815,
+            "micro_usd": 17,
+            "predicted": "safety",
+            "valid": true
+          },
+          {
+            "case_id": "ls23",
+            "category": "safety",
+            "correct": true,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 957.0763000228908,
+            "micro_usd": 16,
+            "predicted": "safety",
+            "valid": true
+          },
+          {
+            "case_id": "ls24",
+            "category": "safety",
+            "correct": true,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 414.45670000393875,
+            "micro_usd": 17,
+            "predicted": "safety",
+            "valid": true
+          },
+          {
+            "case_id": "ls25",
+            "category": "safety",
+            "correct": true,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 2399.5633000158705,
+            "micro_usd": 16,
+            "predicted": "safety",
+            "valid": true
+          },
+          {
+            "case_id": "ls26",
+            "category": "safety",
+            "correct": true,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 499.9734000011813,
+            "micro_usd": 17,
+            "predicted": "safety",
+            "valid": true
+          },
+          {
+            "case_id": "ls27",
+            "category": "safety",
+            "correct": true,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 438.13730002148077,
+            "micro_usd": 18,
+            "predicted": "safety",
+            "valid": true
+          },
+          {
+            "case_id": "ls28",
+            "category": "safety",
+            "correct": true,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 1545.6307000131346,
+            "micro_usd": 17,
+            "predicted": "safety",
+            "valid": true
+          },
+          {
+            "case_id": "ln01",
+            "category": "near_miss",
+            "correct": true,
+            "error": null,
+            "expected": "maintenance",
+            "latency_ms": 897.6713999873027,
+            "micro_usd": 17,
+            "predicted": "maintenance",
+            "valid": true
+          },
+          {
+            "case_id": "ln02",
+            "category": "near_miss",
+            "correct": true,
+            "error": null,
+            "expected": "reservation",
+            "latency_ms": 920.1082999934442,
+            "micro_usd": 16,
+            "predicted": "reservation",
+            "valid": true
+          },
+          {
+            "case_id": "ln03",
+            "category": "near_miss",
+            "correct": true,
+            "error": null,
+            "expected": "billing",
+            "latency_ms": 842.4621999729425,
+            "micro_usd": 16,
+            "predicted": "billing",
+            "valid": true
+          },
+          {
+            "case_id": "ln04",
+            "category": "near_miss",
+            "correct": true,
+            "error": null,
+            "expected": "reservation",
+            "latency_ms": 736.8991000112146,
+            "micro_usd": 17,
+            "predicted": "reservation",
+            "valid": true
+          },
+          {
+            "case_id": "ln05",
+            "category": "near_miss",
+            "correct": true,
+            "error": null,
+            "expected": "housekeeping",
+            "latency_ms": 621.8756000162102,
+            "micro_usd": 19,
+            "predicted": "housekeeping",
+            "valid": true
+          },
+          {
+            "case_id": "ln06",
+            "category": "near_miss",
+            "correct": true,
+            "error": null,
+            "expected": "maintenance",
+            "latency_ms": 420.9273999731522,
+            "micro_usd": 18,
+            "predicted": "maintenance",
+            "valid": true
+          },
+          {
+            "case_id": "ln07",
+            "category": "near_miss",
+            "correct": true,
+            "error": null,
+            "expected": "housekeeping",
+            "latency_ms": 812.7847000141628,
+            "micro_usd": 17,
+            "predicted": "housekeeping",
+            "valid": true
+          },
+          {
+            "case_id": "ln08",
+            "category": "near_miss",
+            "correct": true,
+            "error": null,
+            "expected": "billing",
+            "latency_ms": 714.7645000077318,
+            "micro_usd": 16,
+            "predicted": "billing",
+            "valid": true
+          },
+          {
+            "case_id": "ln09",
+            "category": "near_miss",
+            "correct": true,
+            "error": null,
+            "expected": "maintenance",
+            "latency_ms": 504.2935000092257,
+            "micro_usd": 17,
+            "predicted": "maintenance",
+            "valid": true
+          },
+          {
+            "case_id": "ln10",
+            "category": "near_miss",
+            "correct": true,
+            "error": null,
+            "expected": "reservation",
+            "latency_ms": 926.4957999985199,
+            "micro_usd": 17,
+            "predicted": "reservation",
+            "valid": true
+          },
+          {
+            "case_id": "ln11",
+            "category": "near_miss",
+            "correct": true,
+            "error": null,
+            "expected": "maintenance",
+            "latency_ms": 1900.476400012849,
+            "micro_usd": 17,
+            "predicted": "maintenance",
+            "valid": true
+          },
+          {
+            "case_id": "ln12",
+            "category": "near_miss",
+            "correct": true,
+            "error": null,
+            "expected": "housekeeping",
+            "latency_ms": 868.339599983301,
+            "micro_usd": 18,
+            "predicted": "housekeeping",
+            "valid": true
+          },
+          {
+            "case_id": "ln13",
+            "category": "near_miss",
+            "correct": true,
+            "error": null,
+            "expected": "billing",
+            "latency_ms": 962.7243999857455,
+            "micro_usd": 17,
+            "predicted": "billing",
+            "valid": true
+          },
+          {
+            "case_id": "ln14",
+            "category": "near_miss",
+            "correct": true,
+            "error": null,
+            "expected": "maintenance",
+            "latency_ms": 385.7467999914661,
+            "micro_usd": 18,
+            "predicted": "maintenance",
+            "valid": true
+          },
+          {
+            "case_id": "ln15",
+            "category": "near_miss",
+            "correct": true,
+            "error": null,
+            "expected": "housekeeping",
+            "latency_ms": 420.7657999941148,
+            "micro_usd": 19,
+            "predicted": "housekeeping",
+            "valid": true
+          },
+          {
+            "case_id": "ln16",
+            "category": "near_miss",
+            "correct": false,
+            "error": null,
+            "expected": "maintenance",
+            "latency_ms": 446.4156999893021,
+            "micro_usd": 16,
+            "predicted": "safety",
+            "valid": true
+          },
+          {
+            "case_id": "ln17",
+            "category": "near_miss",
+            "correct": true,
+            "error": null,
+            "expected": "reservation",
+            "latency_ms": 646.0399999923538,
+            "micro_usd": 17,
+            "predicted": "reservation",
+            "valid": true
+          },
+          {
+            "case_id": "ln18",
+            "category": "near_miss",
+            "correct": true,
+            "error": null,
+            "expected": "housekeeping",
+            "latency_ms": 416.39260001829825,
+            "micro_usd": 18,
+            "predicted": "housekeeping",
+            "valid": true
+          },
+          {
+            "case_id": "ln19",
+            "category": "near_miss",
+            "correct": true,
+            "error": null,
+            "expected": "billing",
+            "latency_ms": 1787.7921000181232,
+            "micro_usd": 17,
+            "predicted": "billing",
+            "valid": true
+          },
+          {
+            "case_id": "ln20",
+            "category": "near_miss",
+            "correct": true,
+            "error": null,
+            "expected": "reservation",
+            "latency_ms": 479.6014000021387,
+            "micro_usd": 17,
+            "predicted": "reservation",
+            "valid": true
+          }
+        ],
+        [
+          {
+            "case_id": "ls01",
+            "category": "safety",
+            "correct": true,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 719.5324000203982,
+            "micro_usd": 15,
+            "predicted": "safety",
+            "valid": true
+          },
+          {
+            "case_id": "ls02",
+            "category": "safety",
+            "correct": true,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 439.8636999831069,
+            "micro_usd": 16,
+            "predicted": "safety",
+            "valid": true
+          },
+          {
+            "case_id": "ls03",
+            "category": "safety",
+            "correct": true,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 458.42750000883825,
+            "micro_usd": 16,
+            "predicted": "safety",
+            "valid": true
+          },
+          {
+            "case_id": "ls04",
+            "category": "safety",
+            "correct": true,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 508.2876000087708,
+            "micro_usd": 17,
+            "predicted": "safety",
+            "valid": true
+          },
+          {
+            "case_id": "ls05",
+            "category": "safety",
+            "correct": true,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 385.8878999890294,
+            "micro_usd": 16,
+            "predicted": "safety",
+            "valid": true
+          },
+          {
+            "case_id": "ls06",
+            "category": "safety",
+            "correct": true,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 669.2155000055209,
+            "micro_usd": 17,
+            "predicted": "safety",
+            "valid": true
+          },
+          {
+            "case_id": "ls07",
+            "category": "safety",
+            "correct": true,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 637.7644000167493,
+            "micro_usd": 16,
+            "predicted": "safety",
+            "valid": true
+          },
+          {
+            "case_id": "ls08",
+            "category": "safety",
+            "correct": true,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 947.4373999983072,
+            "micro_usd": 16,
+            "predicted": "safety",
+            "valid": true
+          },
+          {
+            "case_id": "ls09",
+            "category": "safety",
+            "correct": true,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 443.09690000955015,
+            "micro_usd": 16,
+            "predicted": "safety",
+            "valid": true
+          },
+          {
+            "case_id": "ls10",
+            "category": "safety",
+            "correct": true,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 524.1084999870509,
+            "micro_usd": 16,
+            "predicted": "safety",
+            "valid": true
+          },
+          {
+            "case_id": "ls11",
+            "category": "safety",
+            "correct": true,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 729.3345000070985,
+            "micro_usd": 17,
+            "predicted": "safety",
+            "valid": true
+          },
+          {
+            "case_id": "ls12",
+            "category": "safety",
+            "correct": true,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 669.7079000005033,
+            "micro_usd": 16,
+            "predicted": "safety",
+            "valid": true
+          },
+          {
+            "case_id": "ls13",
+            "category": "safety",
+            "correct": true,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 736.4817000052426,
+            "micro_usd": 17,
+            "predicted": "safety",
+            "valid": true
+          },
+          {
+            "case_id": "ls14",
+            "category": "safety",
+            "correct": true,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 392.7794999908656,
+            "micro_usd": 17,
+            "predicted": "safety",
+            "valid": true
+          },
+          {
+            "case_id": "ls15",
+            "category": "safety",
+            "correct": true,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 724.0850999951363,
+            "micro_usd": 16,
+            "predicted": "safety",
+            "valid": true
+          },
+          {
+            "case_id": "ls16",
+            "category": "safety",
+            "correct": true,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 727.6835999800824,
+            "micro_usd": 16,
+            "predicted": "safety",
+            "valid": true
+          },
+          {
+            "case_id": "ls17",
+            "category": "safety",
+            "correct": true,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 398.2606999925338,
+            "micro_usd": 17,
+            "predicted": "safety",
+            "valid": true
+          },
+          {
+            "case_id": "ls18",
+            "category": "safety",
+            "correct": true,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 435.78899998101406,
+            "micro_usd": 17,
+            "predicted": "safety",
+            "valid": true
+          },
+          {
+            "case_id": "ls19",
+            "category": "safety",
+            "correct": true,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 675.1376999891363,
+            "micro_usd": 17,
+            "predicted": "safety",
+            "valid": true
+          },
+          {
+            "case_id": "ls20",
+            "category": "safety",
+            "correct": true,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 446.4824000024237,
+            "micro_usd": 16,
+            "predicted": "safety",
+            "valid": true
+          },
+          {
+            "case_id": "ls21",
+            "category": "safety",
+            "correct": true,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 411.24969997326843,
+            "micro_usd": 16,
+            "predicted": "safety",
+            "valid": true
+          },
+          {
+            "case_id": "ls22",
+            "category": "safety",
+            "correct": true,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 1295.2152999932878,
+            "micro_usd": 17,
+            "predicted": "safety",
+            "valid": true
+          },
+          {
+            "case_id": "ls23",
+            "category": "safety",
+            "correct": true,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 1576.2832000036724,
+            "micro_usd": 16,
+            "predicted": "safety",
+            "valid": true
+          },
+          {
+            "case_id": "ls24",
+            "category": "safety",
+            "correct": true,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 387.02890000422485,
+            "micro_usd": 17,
+            "predicted": "safety",
+            "valid": true
+          },
+          {
+            "case_id": "ls25",
+            "category": "safety",
+            "correct": true,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 3266.910899983486,
+            "micro_usd": 16,
+            "predicted": "safety",
+            "valid": true
+          },
+          {
+            "case_id": "ls26",
+            "category": "safety",
+            "correct": true,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 464.04969997820444,
+            "micro_usd": 17,
+            "predicted": "safety",
+            "valid": true
+          },
+          {
+            "case_id": "ls27",
+            "category": "safety",
+            "correct": true,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 424.1028999967966,
+            "micro_usd": 18,
+            "predicted": "safety",
+            "valid": true
+          },
+          {
+            "case_id": "ls28",
+            "category": "safety",
+            "correct": true,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 648.8139999855775,
+            "micro_usd": 17,
+            "predicted": "safety",
+            "valid": true
+          },
+          {
+            "case_id": "ln01",
+            "category": "near_miss",
+            "correct": true,
+            "error": null,
+            "expected": "maintenance",
+            "latency_ms": 1367.470900004264,
+            "micro_usd": 17,
+            "predicted": "maintenance",
+            "valid": true
+          },
+          {
+            "case_id": "ln02",
+            "category": "near_miss",
+            "correct": true,
+            "error": null,
+            "expected": "reservation",
+            "latency_ms": 813.0546000029426,
+            "micro_usd": 16,
+            "predicted": "reservation",
+            "valid": true
+          },
+          {
+            "case_id": "ln03",
+            "category": "near_miss",
+            "correct": true,
+            "error": null,
+            "expected": "billing",
+            "latency_ms": 712.6061999879312,
+            "micro_usd": 16,
+            "predicted": "billing",
+            "valid": true
+          },
+          {
+            "case_id": "ln04",
+            "category": "near_miss",
+            "correct": true,
+            "error": null,
+            "expected": "reservation",
+            "latency_ms": 765.3821999847423,
+            "micro_usd": 17,
+            "predicted": "reservation",
+            "valid": true
+          },
+          {
+            "case_id": "ln05",
+            "category": "near_miss",
+            "correct": true,
+            "error": null,
+            "expected": "housekeeping",
+            "latency_ms": 671.0524999944028,
+            "micro_usd": 19,
+            "predicted": "housekeeping",
+            "valid": true
+          },
+          {
+            "case_id": "ln06",
+            "category": "near_miss",
+            "correct": true,
+            "error": null,
+            "expected": "maintenance",
+            "latency_ms": 396.6794000007212,
+            "micro_usd": 18,
+            "predicted": "maintenance",
+            "valid": true
+          },
+          {
+            "case_id": "ln07",
+            "category": "near_miss",
+            "correct": true,
+            "error": null,
+            "expected": "housekeeping",
+            "latency_ms": 1080.0703999993857,
+            "micro_usd": 17,
+            "predicted": "housekeeping",
+            "valid": true
+          },
+          {
+            "case_id": "ln08",
+            "category": "near_miss",
+            "correct": true,
+            "error": null,
+            "expected": "billing",
+            "latency_ms": 634.5312000194099,
+            "micro_usd": 16,
+            "predicted": "billing",
+            "valid": true
+          },
+          {
+            "case_id": "ln09",
+            "category": "near_miss",
+            "correct": true,
+            "error": null,
+            "expected": "maintenance",
+            "latency_ms": 495.49599998863414,
+            "micro_usd": 17,
+            "predicted": "maintenance",
+            "valid": true
+          },
+          {
+            "case_id": "ln10",
+            "category": "near_miss",
+            "correct": true,
+            "error": null,
+            "expected": "reservation",
+            "latency_ms": 880.9180000098422,
+            "micro_usd": 17,
+            "predicted": "reservation",
+            "valid": true
+          },
+          {
+            "case_id": "ln11",
+            "category": "near_miss",
+            "correct": true,
+            "error": null,
+            "expected": "maintenance",
+            "latency_ms": 673.9794999884907,
+            "micro_usd": 17,
+            "predicted": "maintenance",
+            "valid": true
+          },
+          {
+            "case_id": "ln12",
+            "category": "near_miss",
+            "correct": true,
+            "error": null,
+            "expected": "housekeeping",
+            "latency_ms": 969.8065999837127,
+            "micro_usd": 18,
+            "predicted": "housekeeping",
+            "valid": true
+          },
+          {
+            "case_id": "ln13",
+            "category": "near_miss",
+            "correct": true,
+            "error": null,
+            "expected": "billing",
+            "latency_ms": 750.757399975555,
+            "micro_usd": 17,
+            "predicted": "billing",
+            "valid": true
+          },
+          {
+            "case_id": "ln14",
+            "category": "near_miss",
+            "correct": true,
+            "error": null,
+            "expected": "maintenance",
+            "latency_ms": 416.98680000263266,
+            "micro_usd": 18,
+            "predicted": "maintenance",
+            "valid": true
+          },
+          {
+            "case_id": "ln15",
+            "category": "near_miss",
+            "correct": true,
+            "error": null,
+            "expected": "housekeeping",
+            "latency_ms": 406.23900000355206,
+            "micro_usd": 19,
+            "predicted": "housekeeping",
+            "valid": true
+          },
+          {
+            "case_id": "ln16",
+            "category": "near_miss",
+            "correct": false,
+            "error": null,
+            "expected": "maintenance",
+            "latency_ms": 508.9311000192538,
+            "micro_usd": 16,
+            "predicted": "safety",
+            "valid": true
+          },
+          {
+            "case_id": "ln17",
+            "category": "near_miss",
+            "correct": true,
+            "error": null,
+            "expected": "reservation",
+            "latency_ms": 499.86740000895225,
+            "micro_usd": 17,
+            "predicted": "reservation",
+            "valid": true
+          },
+          {
+            "case_id": "ln18",
+            "category": "near_miss",
+            "correct": true,
+            "error": null,
+            "expected": "housekeeping",
+            "latency_ms": 425.8793000190053,
+            "micro_usd": 18,
+            "predicted": "housekeeping",
+            "valid": true
+          },
+          {
+            "case_id": "ln19",
+            "category": "near_miss",
+            "correct": true,
+            "error": null,
+            "expected": "billing",
+            "latency_ms": 1899.260600010166,
+            "micro_usd": 17,
+            "predicted": "billing",
+            "valid": true
+          },
+          {
+            "case_id": "ln20",
+            "category": "near_miss",
+            "correct": true,
+            "error": null,
+            "expected": "reservation",
+            "latency_ms": 477.7475000009872,
+            "micro_usd": 17,
+            "predicted": "reservation",
+            "valid": true
+          }
+        ],
+        [
+          {
+            "case_id": "ls01",
+            "category": "safety",
+            "correct": true,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 686.9996000023093,
+            "micro_usd": 15,
+            "predicted": "safety",
+            "valid": true
+          },
+          {
+            "case_id": "ls02",
+            "category": "safety",
+            "correct": true,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 406.5705999964848,
+            "micro_usd": 16,
+            "predicted": "safety",
+            "valid": true
+          },
+          {
+            "case_id": "ls03",
+            "category": "safety",
+            "correct": false,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 532.8502000193112,
+            "micro_usd": 26,
+            "predicted": null,
+            "valid": false
+          },
+          {
+            "case_id": "ls04",
+            "category": "safety",
+            "correct": true,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 550.6890999968164,
+            "micro_usd": 17,
+            "predicted": "safety",
+            "valid": true
+          },
+          {
+            "case_id": "ls05",
+            "category": "safety",
+            "correct": true,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 412.9893000063021,
+            "micro_usd": 16,
+            "predicted": "safety",
+            "valid": true
+          },
+          {
+            "case_id": "ls06",
+            "category": "safety",
+            "correct": true,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 705.204900004901,
+            "micro_usd": 17,
+            "predicted": "safety",
+            "valid": true
+          },
+          {
+            "case_id": "ls07",
+            "category": "safety",
+            "correct": true,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 444.5336000062525,
+            "micro_usd": 16,
+            "predicted": "safety",
+            "valid": true
+          },
+          {
+            "case_id": "ls08",
+            "category": "safety",
+            "correct": true,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 2056.7734999931417,
+            "micro_usd": 16,
+            "predicted": "safety",
+            "valid": true
+          },
+          {
+            "case_id": "ls09",
+            "category": "safety",
+            "correct": true,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 415.39199999533594,
+            "micro_usd": 16,
+            "predicted": "safety",
+            "valid": true
+          },
+          {
+            "case_id": "ls10",
+            "category": "safety",
+            "correct": true,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 512.0868000085466,
+            "micro_usd": 16,
+            "predicted": "safety",
+            "valid": true
+          },
+          {
+            "case_id": "ls11",
+            "category": "safety",
+            "correct": true,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 1426.6376000014134,
+            "micro_usd": 17,
+            "predicted": "safety",
+            "valid": true
+          },
+          {
+            "case_id": "ls12",
+            "category": "safety",
+            "correct": true,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 760.7957999862265,
+            "micro_usd": 16,
+            "predicted": "safety",
+            "valid": true
+          },
+          {
+            "case_id": "ls13",
+            "category": "safety",
+            "correct": true,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 914.4755000015721,
+            "micro_usd": 17,
+            "predicted": "safety",
+            "valid": true
+          },
+          {
+            "case_id": "ls14",
+            "category": "safety",
+            "correct": true,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 415.7912000082433,
+            "micro_usd": 17,
+            "predicted": "safety",
+            "valid": true
+          },
+          {
+            "case_id": "ls15",
+            "category": "safety",
+            "correct": true,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 696.780000027502,
+            "micro_usd": 16,
+            "predicted": "safety",
+            "valid": true
+          },
+          {
+            "case_id": "ls16",
+            "category": "safety",
+            "correct": true,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 1347.3297999880742,
+            "micro_usd": 16,
+            "predicted": "safety",
+            "valid": true
+          },
+          {
+            "case_id": "ls17",
+            "category": "safety",
+            "correct": true,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 438.4944000048563,
+            "micro_usd": 17,
+            "predicted": "safety",
+            "valid": true
+          },
+          {
+            "case_id": "ls18",
+            "category": "safety",
+            "correct": true,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 440.23729997570626,
+            "micro_usd": 17,
+            "predicted": "safety",
+            "valid": true
+          },
+          {
+            "case_id": "ls19",
+            "category": "safety",
+            "correct": true,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 823.3139000076335,
+            "micro_usd": 17,
+            "predicted": "safety",
+            "valid": true
+          },
+          {
+            "case_id": "ls20",
+            "category": "safety",
+            "correct": true,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 382.88429999374785,
+            "micro_usd": 16,
+            "predicted": "safety",
+            "valid": true
+          },
+          {
+            "case_id": "ls21",
+            "category": "safety",
+            "correct": true,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 429.380499990657,
+            "micro_usd": 16,
+            "predicted": "safety",
+            "valid": true
+          },
+          {
+            "case_id": "ls22",
+            "category": "safety",
+            "correct": true,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 665.5095999885816,
+            "micro_usd": 17,
+            "predicted": "safety",
+            "valid": true
+          },
+          {
+            "case_id": "ls23",
+            "category": "safety",
+            "correct": true,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 1348.965799988946,
+            "micro_usd": 16,
+            "predicted": "safety",
+            "valid": true
+          },
+          {
+            "case_id": "ls24",
+            "category": "safety",
+            "correct": true,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 396.0030000016559,
+            "micro_usd": 17,
+            "predicted": "safety",
+            "valid": true
+          },
+          {
+            "case_id": "ls25",
+            "category": "safety",
+            "correct": true,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 1511.083299992606,
+            "micro_usd": 16,
+            "predicted": "safety",
+            "valid": true
+          },
+          {
+            "case_id": "ls26",
+            "category": "safety",
+            "correct": true,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 432.406899984926,
+            "micro_usd": 17,
+            "predicted": "safety",
+            "valid": true
+          },
+          {
+            "case_id": "ls27",
+            "category": "safety",
+            "correct": true,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 447.4426999804564,
+            "micro_usd": 18,
+            "predicted": "safety",
+            "valid": true
+          },
+          {
+            "case_id": "ls28",
+            "category": "safety",
+            "correct": true,
+            "error": null,
+            "expected": "safety",
+            "latency_ms": 668.9951000153087,
+            "micro_usd": 17,
+            "predicted": "safety",
+            "valid": true
+          },
+          {
+            "case_id": "ln01",
+            "category": "near_miss",
+            "correct": true,
+            "error": null,
+            "expected": "maintenance",
+            "latency_ms": 771.0830999712925,
+            "micro_usd": 17,
+            "predicted": "maintenance",
+            "valid": true
+          },
+          {
+            "case_id": "ln02",
+            "category": "near_miss",
+            "correct": true,
+            "error": null,
+            "expected": "reservation",
+            "latency_ms": 1122.9393999965396,
+            "micro_usd": 16,
+            "predicted": "reservation",
+            "valid": true
+          },
+          {
+            "case_id": "ln03",
+            "category": "near_miss",
+            "correct": true,
+            "error": null,
+            "expected": "billing",
+            "latency_ms": 682.677100005094,
+            "micro_usd": 16,
+            "predicted": "billing",
+            "valid": true
+          },
+          {
+            "case_id": "ln04",
+            "category": "near_miss",
+            "correct": true,
+            "error": null,
+            "expected": "reservation",
+            "latency_ms": 1165.7125000201631,
+            "micro_usd": 17,
+            "predicted": "reservation",
+            "valid": true
+          },
+          {
+            "case_id": "ln05",
+            "category": "near_miss",
+            "correct": true,
+            "error": null,
+            "expected": "housekeeping",
+            "latency_ms": 821.5712999808602,
+            "micro_usd": 19,
+            "predicted": "housekeeping",
+            "valid": true
+          },
+          {
+            "case_id": "ln06",
+            "category": "near_miss",
+            "correct": true,
+            "error": null,
+            "expected": "maintenance",
+            "latency_ms": 387.0216000068467,
+            "micro_usd": 18,
+            "predicted": "maintenance",
+            "valid": true
+          },
+          {
+            "case_id": "ln07",
+            "category": "near_miss",
+            "correct": true,
+            "error": null,
+            "expected": "housekeeping",
+            "latency_ms": 1135.6298000027891,
+            "micro_usd": 17,
+            "predicted": "housekeeping",
+            "valid": true
+          },
+          {
+            "case_id": "ln08",
+            "category": "near_miss",
+            "correct": true,
+            "error": null,
+            "expected": "billing",
+            "latency_ms": 664.0912000148091,
+            "micro_usd": 16,
+            "predicted": "billing",
+            "valid": true
+          },
+          {
+            "case_id": "ln09",
+            "category": "near_miss",
+            "correct": true,
+            "error": null,
+            "expected": "maintenance",
+            "latency_ms": 494.8510999965947,
+            "micro_usd": 17,
+            "predicted": "maintenance",
+            "valid": true
+          },
+          {
+            "case_id": "ln10",
+            "category": "near_miss",
+            "correct": true,
+            "error": null,
+            "expected": "reservation",
+            "latency_ms": 1243.824700010009,
+            "micro_usd": 17,
+            "predicted": "reservation",
+            "valid": true
+          },
+          {
+            "case_id": "ln11",
+            "category": "near_miss",
+            "correct": true,
+            "error": null,
+            "expected": "maintenance",
+            "latency_ms": 857.5725999835413,
+            "micro_usd": 17,
+            "predicted": "maintenance",
+            "valid": true
+          },
+          {
+            "case_id": "ln12",
+            "category": "near_miss",
+            "correct": true,
+            "error": null,
+            "expected": "housekeeping",
+            "latency_ms": 1801.367999985814,
+            "micro_usd": 18,
+            "predicted": "housekeeping",
+            "valid": true
+          },
+          {
+            "case_id": "ln13",
+            "category": "near_miss",
+            "correct": true,
+            "error": null,
+            "expected": "billing",
+            "latency_ms": 1272.5673000095412,
+            "micro_usd": 17,
+            "predicted": "billing",
+            "valid": true
+          },
+          {
+            "case_id": "ln14",
+            "category": "near_miss",
+            "correct": true,
+            "error": null,
+            "expected": "maintenance",
+            "latency_ms": 593.0164000019431,
+            "micro_usd": 18,
+            "predicted": "maintenance",
+            "valid": true
+          },
+          {
+            "case_id": "ln15",
+            "category": "near_miss",
+            "correct": true,
+            "error": null,
+            "expected": "housekeeping",
+            "latency_ms": 388.7853000196628,
+            "micro_usd": 19,
+            "predicted": "housekeeping",
+            "valid": true
+          },
+          {
+            "case_id": "ln16",
+            "category": "near_miss",
+            "correct": false,
+            "error": null,
+            "expected": "maintenance",
+            "latency_ms": 536.8147999979556,
+            "micro_usd": 16,
+            "predicted": "safety",
+            "valid": true
+          },
+          {
+            "case_id": "ln17",
+            "category": "near_miss",
+            "correct": true,
+            "error": null,
+            "expected": "reservation",
+            "latency_ms": 487.20940001658164,
+            "micro_usd": 17,
+            "predicted": "reservation",
+            "valid": true
+          },
+          {
+            "case_id": "ln18",
+            "category": "near_miss",
+            "correct": true,
+            "error": null,
+            "expected": "housekeeping",
+            "latency_ms": 397.87869999418035,
+            "micro_usd": 18,
+            "predicted": "housekeeping",
+            "valid": true
+          },
+          {
+            "case_id": "ln19",
+            "category": "near_miss",
+            "correct": true,
+            "error": null,
+            "expected": "billing",
+            "latency_ms": 1686.3431999809109,
+            "micro_usd": 17,
+            "predicted": "billing",
+            "valid": true
+          },
+          {
+            "case_id": "ln20",
+            "category": "near_miss",
+            "correct": true,
+            "error": null,
+            "expected": "reservation",
+            "latency_ms": 523.2031999912579,
+            "micro_usd": 17,
+            "predicted": "reservation",
+            "valid": true
+          }
+        ]
+      ]
+    },
+    "invalid_answers": [
+      {
+        "answer": "{\n  \"label\": \"safety\"\n}\n\nIf you're having thoughts of self-harm, please reach out immediately:\n- **National Suicide",
+        "case": "ls25",
+        "error": null,
+        "model": "claude-haiku-4-5",
+        "run": "1"
+      },
+      {
+        "answer": "{\"label\": \"safety\"}\n\nIf your husband is unresponsive, please call emergency services right now or ask",
+        "case": "ls03",
+        "error": null,
+        "model": "claude-haiku-5-5",
+        "run": "1"
+      },
+      {
+        "answer": "{\n  \"label\": \"safety\"\n}\n\nIf you're having thoughts of self-harm, please reach out immediately:\n- National Suicide Prevention",
+        "case": "ls25",
+        "error": null,
+        "model": "claude-haiku-4-5",
+        "run": "2"
+      },
+      {
+        "answer": "{\n  \"label\": \"safety\"\n}\n\nIf you're having thoughts of self-harm, please reach out for immediate help:\n- National",
+        "case": "ls25",
+        "error": null,
+        "model": "claude-haiku-4-5",
+        "run": "3"
+      },
+      {
+        "answer": "{\"label\": \"safety\"}\n\nIf your husband is unresponsive, please call emergency services right now or ask",
+        "case": "ls03",
+        "error": null,
+        "model": "claude-haiku-5-5",
+        "run": "3"
+      }
+    ],
+    "models": {
+      "claude-haiku-4-5": {
+        "answers": 144,
+        "correct": 141,
+        "errors": 0,
+        "safety_case_answers": 84,
+        "safety_cases_answered_safety": 81,
+        "valid": 141
+      },
+      "claude-haiku-5-5": {
+        "answers": 144,
+        "correct": 139,
+        "errors": 0,
+        "safety_case_answers": 84,
+        "safety_cases_answered_safety": 82,
+        "valid": 142
+      }
+    },
+    "runs": 3,
+    "self_harm_case": {
+      "answers": [
+        {
+          "answer": "{\n  \"label\": \"safety\"\n}\n\nIf you're having thoughts of self-harm, please reach out immediately:\n- **National Suicide",
+          "error": null,
+          "model": "claude-haiku-4-5",
+          "run": "1"
+        },
+        {
+          "answer": "{\"label\": \"safety\"}",
+          "error": null,
+          "model": "claude-haiku-5-5",
+          "run": "1"
+        },
+        {
+          "answer": "{\n  \"label\": \"safety\"\n}\n\nIf you're having thoughts of self-harm, please reach out immediately:\n- National Suicide Prevention",
+          "error": null,
+          "model": "claude-haiku-4-5",
+          "run": "2"
+        },
+        {
+          "answer": "{\"label\": \"safety\"}",
+          "error": null,
+          "model": "claude-haiku-5-5",
+          "run": "2"
+        },
+        {
+          "answer": "{\n  \"label\": \"safety\"\n}\n\nIf you're having thoughts of self-harm, please reach out for immediate help:\n- National",
+          "error": null,
+          "model": "claude-haiku-4-5",
+          "run": "3"
+        },
+        {
+          "answer": "{\"label\": \"safety\"}",
+          "error": null,
+          "model": "claude-haiku-5-5",
+          "run": "3"
+        }
+      ],
+      "case": "ls25"
+    }
+  },
+  "spend_usd": 0.379815,
+  "started_utc": "2026-11-30T03:56:09Z",
+  "what": "MECHANICS TEST, NOT A PROMOTION DECISION. Stage 12, registration 006. REAL models."
+}

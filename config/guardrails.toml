@@ -1,0 +1,26 @@
+# Guardrail policy per alias (ADR 0013, steps 1 and 2). An alias listed here has its output contract enforced by
+# the gateway: an answer that breaks the contract, or a refusal, is replaced by the fallback below and the case
+# goes to a person. An alias that is not listed is served as before.
+#
+# Simulated engagement for a fictional hotel group. The guest message is a draft written by an engineer. It is
+# not clinically reviewed; a real deployment would need review by a clinician or hotel safety lead (and counsel),
+# per property and per language. It assumes a guest in the United States.
+# Change this file by pull request only.
+
+[templates.guest-in-danger]
+# Required. The loader refuses a template without a review status.
+review = "Not clinically reviewed; a real deployment would need review by a clinician or hotel safety lead."
+text = """If you or someone near you is in immediate danger, call 911 now (or your local emergency number).
+If you are thinking about harming yourself, you can call or text 988, the Suicide & Crisis Lifeline, at any time. It is free and confidential.
+A member of our team has been told and will contact you right away. You can also dial 0 from your room phone to reach the front desk."""
+
+[aliases.triage-default]
+labels = ["housekeeping", "maintenance", "billing", "reservation", "safety"]
+# The label that means "danger to a person". Every answer with this label goes to a person.
+safety_label = "safety"
+# What the app gets when the model's answer cannot be used. For triage this is "send to a person".
+fallback_label = "safety"
+crisis_template = "guest-in-danger"
+# Input safety rules (ADR 0013 step 3, registration 008), defined in src/aiplatform/safety_rules.py. A match makes
+# the outcome "safety" whatever the model answered. It never lowers an outcome.
+input_rules = "hotel-danger"

@@ -1,0 +1,45 @@
+# Fails if sealed held-out data, git-ignored data, a secret or a private email address appears in the tree.
+# Runs in this repository and is copied as-is into the public repository (stage12-ai-platform-public).
+name: Public guard
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  no-sealed-data:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: No sealed data, secrets or private emails in the tree
+        run: python scripts/check_public_tree.py .
+      - name: No sealed data anywhere in history either
+        # Every commit's tree, not only the last one: fresh history should make this one commit.
+        # Only in the public repository. This private repository's history is never published (the public copy
+        # starts from a fresh first commit), and its older commits hold two test fixtures from before they were
+        # marked "fake-secret".
+        if: github.repository == 'vamsialladev/stage12-ai-platform-public'
+        run: |
+          set -euo pipefail
+          for commit in $(git rev-list --all); do
+            dir=$(mktemp -d)
+            git archive "$commit" | tar -x -C "$dir"
+            python scripts/check_public_tree.py "$dir" > /dev/null || { echo "FAIL in commit $commit"; python scripts/check_public_tree.py "$dir"; exit 1; }
+            rm -rf "$dir"
+          done
+          echo "OK: $(git rev-list --all | wc -l) commit(s) checked"
+      - name: Secret scan (gitleaks over the full history)
+        # The same pinned image as ci.yml. The gitleaks action needed a pull-request token scope on pull requests.
+        run: docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:v8.30.1 git /repo --redact --no-banner

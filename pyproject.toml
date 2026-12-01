@@ -1,0 +1,49 @@
+[project]
+name = "stage12-ai-platform"
+version = "0.1.0"
+description = "Stage 12 of a simulated hotel-group engagement: a shared model gateway and a safe model-change process. Synthetic data."
+readme = "README.md"
+license = "MIT"
+authors = [{ name = "Vamsi Alla" }]
+requires-python = ">=3.12,<3.13"
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+src = ["src", "tests", "scripts"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "S", "BLE", "RUF"]
+ignore = [
+    "S311",    # seeded random drives the mock providers and the canary split, not security
+    "RUF001",
+    "RUF002",
+    "RUF003",
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S101", "S105", "S106"]
+"scripts/*" = ["S603", "S607"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["aiplatform", "scripts"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+mypy_path = "src"
+files = ["src", "scripts"]
+explicit_package_bases = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src", "."]
+addopts = "-q -ra"
+
+[tool.coverage.run]
+source = ["src/aiplatform"]
+branch = true
+
+[tool.coverage.report]
+fail_under = 85
+show_missing = true

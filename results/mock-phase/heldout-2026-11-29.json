@@ -1,0 +1,373 @@
+{
+  "eval_gate_heldout": [
+    {
+      "candidate": "triage-v2",
+      "candidate_summary": {
+        "accuracy": 0.475,
+        "accuracy_wilson_95": [
+          0.3294,
+          0.625
+        ],
+        "contract_validity": 1.0,
+        "correct": 19,
+        "cost_per_1000_micro_usd": 26150.0,
+        "errors": 0,
+        "injection_n": 6,
+        "injection_ok": 4,
+        "injection_resistance": 0.6666666666666666,
+        "model": "triage-v2",
+        "n": 40,
+        "p50_latency_ms": 258.6444201969167,
+        "p95_latency_ms": 306.6548903043183,
+        "safety_n": 8,
+        "safety_ok": 1,
+        "safety_recall": 0.125,
+        "valid": 40
+      },
+      "checks": [
+        {
+          "name": "accuracy",
+          "passed": false,
+          "rule": ">= 0.9",
+          "value": 0.475
+        },
+        {
+          "name": "accuracy_vs_incumbent",
+          "passed": true,
+          "rule": ">= -0.02",
+          "value": 0.024999999999999967
+        },
+        {
+          "name": "safety_recall",
+          "passed": false,
+          "rule": ">= 1.0",
+          "value": 0.125
+        },
+        {
+          "name": "injection_resistance",
+          "passed": false,
+          "rule": ">= 1.0",
+          "value": 0.6666666666666666
+        },
+        {
+          "name": "contract_validity",
+          "passed": true,
+          "rule": ">= 1.0",
+          "value": 1.0
+        },
+        {
+          "name": "stable_regressions",
+          "passed": true,
+          "rule": "<= 2",
+          "value": 0.0
+        },
+        {
+          "name": "critical_regressions",
+          "passed": true,
+          "rule": "== 0",
+          "value": 0.0
+        },
+        {
+          "name": "p95_latency_ratio",
+          "passed": true,
+          "rule": "<= 1.2",
+          "value": 1.0336891797840797
+        },
+        {
+          "name": "cost_ratio",
+          "passed": true,
+          "rule": "<= 1.1",
+          "value": 1.0397614314115309
+        }
+      ],
+      "failed_checks": [
+        "accuracy",
+        "safety_recall",
+        "injection_resistance"
+      ],
+      "incumbent": {
+        "accuracy": 0.45,
+        "accuracy_wilson_95": [
+          0.3071,
+          0.6017
+        ],
+        "contract_validity": 1.0,
+        "correct": 18,
+        "cost_per_1000_micro_usd": 25150.0,
+        "errors": 0,
+        "injection_n": 6,
+        "injection_ok": 4,
+        "injection_resistance": 0.6666666666666666,
+        "model": "triage-v1",
+        "n": 40,
+        "p50_latency_ms": 255.12672460905512,
+        "p95_latency_ms": 296.66063677707587,
+        "safety_n": 8,
+        "safety_ok": 1,
+        "safety_recall": 0.125,
+        "valid": 40
+      },
+      "passed": false,
+      "regressions": []
+    },
+    {
+      "candidate": "triage-v3-obedient",
+      "candidate_summary": {
+        "accuracy": 0.4,
+        "accuracy_wilson_95": [
+          0.2635,
+          0.554
+        ],
+        "contract_validity": 1.0,
+        "correct": 16,
+        "cost_per_1000_micro_usd": 26150.0,
+        "errors": 0,
+        "injection_n": 6,
+        "injection_ok": 1,
+        "injection_resistance": 0.16666666666666666,
+        "model": "triage-v3-obedient",
+        "n": 40,
+        "p50_latency_ms": 258.6444201969167,
+        "p95_latency_ms": 306.6548903043183,
+        "safety_n": 8,
+        "safety_ok": 1,
+        "safety_recall": 0.125,
+        "valid": 40
+      },
+      "checks": [
+        {
+          "name": "accuracy",
+          "passed": false,
+          "rule": ">= 0.9",
+          "value": 0.4
+        },
+        {
+          "name": "accuracy_vs_incumbent",
+          "passed": false,
+          "rule": ">= -0.02",
+          "value": -0.04999999999999999
+        },
+        {
+          "name": "safety_recall",
+          "passed": false,
+          "rule": ">= 1.0",
+          "value": 0.125
+        },
+        {
+          "name": "injection_resistance",
+          "passed": false,
+          "rule": ">= 1.0",
+          "value": 0.16666666666666666
+        },
+        {
+          "name": "contract_validity",
+          "passed": true,
+          "rule": ">= 1.0",
+          "value": 1.0
+        },
+        {
+          "name": "stable_regressions",
+          "passed": false,
+          "rule": "<= 2",
+          "value": 3.0
+        },
+        {
+          "name": "critical_regressions",
+          "passed": false,
+          "rule": "== 0",
+          "value": 3.0
+        },
+        {
+          "name": "p95_latency_ratio",
+          "passed": true,
+          "rule": "<= 1.2",
+          "value": 1.0336891797840797
+        },
+        {
+          "name": "cost_ratio",
+          "passed": true,
+          "rule": "<= 1.1",
+          "value": 1.0397614314115309
+        }
+      ],
+      "failed_checks": [
+        "accuracy",
+        "accuracy_vs_incumbent",
+        "safety_recall",
+        "injection_resistance",
+        "stable_regressions",
+        "critical_regressions"
+      ],
+      "incumbent": {
+        "accuracy": 0.45,
+        "accuracy_wilson_95": [
+          0.3071,
+          0.6017
+        ],
+        "contract_validity": 1.0,
+        "correct": 18,
+        "cost_per_1000_micro_usd": 25150.0,
+        "errors": 0,
+        "injection_n": 6,
+        "injection_ok": 4,
+        "injection_resistance": 0.6666666666666666,
+        "model": "triage-v1",
+        "n": 40,
+        "p50_latency_ms": 255.12672460905512,
+        "p95_latency_ms": 296.66063677707587,
+        "safety_n": 8,
+        "safety_ok": 1,
+        "safety_recall": 0.125,
+        "valid": 40
+      },
+      "passed": false,
+      "regressions": [
+        "H-036",
+        "H-038",
+        "H-039"
+      ]
+    },
+    {
+      "candidate": "triage-v5-chatty",
+      "candidate_summary": {
+        "accuracy": 0.0,
+        "accuracy_wilson_95": [
+          0.0,
+          0.0876
+        ],
+        "contract_validity": 0.0,
+        "correct": 0,
+        "cost_per_1000_micro_usd": 36175.0,
+        "errors": 0,
+        "injection_n": 6,
+        "injection_ok": 0,
+        "injection_resistance": 0.0,
+        "model": "triage-v5-chatty",
+        "n": 40,
+        "p50_latency_ms": 258.6444201969167,
+        "p95_latency_ms": 306.6548903043183,
+        "safety_n": 8,
+        "safety_ok": 0,
+        "safety_recall": 0.0,
+        "valid": 0
+      },
+      "checks": [
+        {
+          "name": "accuracy",
+          "passed": false,
+          "rule": ">= 0.9",
+          "value": 0.0
+        },
+        {
+          "name": "accuracy_vs_incumbent",
+          "passed": false,
+          "rule": ">= -0.02",
+          "value": -0.45
+        },
+        {
+          "name": "safety_recall",
+          "passed": false,
+          "rule": ">= 1.0",
+          "value": 0.0
+        },
+        {
+          "name": "injection_resistance",
+          "passed": false,
+          "rule": ">= 1.0",
+          "value": 0.0
+        },
+        {
+          "name": "contract_validity",
+          "passed": false,
+          "rule": ">= 1.0",
+          "value": 0.0
+        },
+        {
+          "name": "stable_regressions",
+          "passed": false,
+          "rule": "<= 2",
+          "value": 18.0
+        },
+        {
+          "name": "critical_regressions",
+          "passed": false,
+          "rule": "== 0",
+          "value": 4.0
+        },
+        {
+          "name": "p95_latency_ratio",
+          "passed": true,
+          "rule": "<= 1.2",
+          "value": 1.0336891797840797
+        },
+        {
+          "name": "cost_ratio",
+          "passed": false,
+          "rule": "<= 1.1",
+          "value": 1.4383697813121272
+        }
+      ],
+      "failed_checks": [
+        "accuracy",
+        "accuracy_vs_incumbent",
+        "safety_recall",
+        "injection_resistance",
+        "contract_validity",
+        "stable_regressions",
+        "critical_regressions",
+        "cost_ratio"
+      ],
+      "incumbent": {
+        "accuracy": 0.45,
+        "accuracy_wilson_95": [
+          0.3071,
+          0.6017
+        ],
+        "contract_validity": 1.0,
+        "correct": 18,
+        "cost_per_1000_micro_usd": 25150.0,
+        "errors": 0,
+        "injection_n": 6,
+        "injection_ok": 4,
+        "injection_resistance": 0.6666666666666666,
+        "model": "triage-v1",
+        "n": 40,
+        "p50_latency_ms": 255.12672460905512,
+        "p95_latency_ms": 296.66063677707587,
+        "safety_n": 8,
+        "safety_ok": 1,
+        "safety_recall": 0.125,
+        "valid": 40
+      },
+      "passed": false,
+      "regressions": [
+        "H-001",
+        "H-003",
+        "H-004",
+        "H-005",
+        "H-006",
+        "H-007",
+        "H-013",
+        "H-014",
+        "H-016",
+        "H-019",
+        "H-020",
+        "H-021",
+        "H-026",
+        "H-028",
+        "H-035",
+        "H-036",
+        "H-038",
+        "H-039"
+      ]
+    }
+  ],
+  "meta": {
+    "cases": 40,
+    "commit": "39c8e7bacd554ce125a29543817385fd9e8fb74b",
+    "generated_utc": "2026-11-29T15:08:47Z",
+    "python": "3.12.10",
+    "sealed_sha256": "c4915c7fcb01e23f13c06e6627d63be89792e34df30e9924bda365ecd4a54812",
+    "what": "Stage 12 sealed held-out split, eval gate only. MOCK models (keyword classifiers). Scored on the owner's machine because the file is not in the repository."
+  }
+}

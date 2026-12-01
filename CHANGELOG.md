@@ -1,0 +1,115 @@
+# Changelog
+
+All notable changes to this project. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions
+follow semantic versioning once there is a release; nothing is released yet.
+
+## [Unreleased]
+
+### Added (2026-11-28)
+
+- Phase 1 plan, merged before any gateway code: plan, 12 ADRs, SLOs, STRIDE threat model with OWASP LLM Top 10
+  mapping, OpenAPI contract v1 with a compatibility checker, 4 runbooks, governance table.
+- Pre-registered model-change gate: pass marks (`gate/gate.toml`), 60 dev cases, and a sealed 40-case held-out
+  split kept out of the repository (hash only).
+- Gateway against mock providers: per-tenant auth and quotas, reserve-then-settle budgets, model registry with
+  deprecation dates, routing with failover and circuit breakers, caching policy, cost ledger, OpenTelemetry GenAI
+  traces, FastAPI shell for contract v1.
+- Model-change pipeline: eval gate, shadow, canary, automatic rollback, audit log; mock old and new models.
+- Planted-bug proofs for every guard, a mock-phase report job, and a deprecation report.
+
+### Added (2026-11-29)
+
+- Registration 002: canary exposure stated as a count, for future runs only. Registration 001 is unchanged and
+  its missed expectation stays on record.
+- Held-out scorer and the result of the sealed 40-case split (mock models): the "good" candidate fails the gate,
+  19/40.
+- Live provider adapter (Anthropic Messages API), live preflight, and a capped smoke test for M7a. Tested with a
+  fake client; no real call has been made.
+- A high token bound for the worst-case reservation in live mode; three planted bugs for the live spend guards.
+- Dockerfile with a CI job that builds and starts it; link check in CI; video script; website card draft;
+  migration plan for the apps; plan for the real-model runs.
+- Registration 003: the sealed held-out cases are scored after the eval gate and before any traffic. Shadow
+  cannot start without that result. Mock rollouts in CI are labelled drills (the sealed file is not in CI).
+- The mock-phase report prints the counts registration 002 asks for and says MET or MISSED.
+- A gate over repeated runs (stable regressions), a separate safety set in the gate, and a second task
+  definition for the live gate. No real call yet.
+- `scripts/merge_on_green.py`: a pull request is merged only when every check reads "pass". CI steps run with
+  pipefail, and the Lint job proves it on every run.
+- Registry: Claude Haiku 5.5's long-context price tier, and a "retirement not sooner than" floor for Claude
+  Haiku 4.5 that the deprecation report lists as "watch".
+- Threat model and governance table: each row checked; "Built" only where a named test proves it.
+
+- First real-model smoke test recorded: 20 calls, $0.001422, not a clean pass (Claude Haiku 4.5: 0 of 10 valid
+  answers to the mock-phase prompt). All paid runs stopped there.
+- Registration 004 (the live gate): MultiWOZ 2.2 first messages split by a seeded rule, a separate synthetic
+  safety set of 48 cases, real-model prompts `service@1` and `triage@2` with a 32-token answer limit.
+- Smoke test version 2 (stores each answer's text and shape) and a case builder for the public dataset.
+- On a branch, not merged (CI could not start): `scripts/live_run.py`, the live model change in one command,
+  tested with a fake provider.
+
+- Smoke test version 2 showed the cause (a code fence around the JSON). Registration 005: an answer prefill
+  for Claude Haiku 4.5 in the adapter; the output contract is unchanged. Smoke test version 3: clean pass.
+- First live eval gate (Claude Haiku 4.5 → 5.5, 378 cases, three runs, $0.19): candidate rejected on injection,
+  safety recall, one invalid answer and p95 latency. Shadow and canary did not run.
+- Full test and planted-bug output from the laptop in `results/local-tests/` while GitHub Actions is blocked.
+
+- ADR 0013 (proposed, not built): guardrails around any model. Neither model met the 100% safety and injection
+  marks in the live gate; the gate result stands and no mark changes.
+- Registration 006 and `scripts/live_mechanics.py`: a mechanics test with real traffic, not a promotion decision.
+  The pipeline's mechanics mode skips the gate through one audited step and cannot promote.
+- Mechanics run ($0.38): both canaries rolled back automatically at the first check (real latency; a planted
+  failure). Every answer stored with secrets masked (`src/aiplatform/redact.py`). The self-harm case: the
+  incumbent gives the right label and then adds text, which breaks the contract. p95 latency ratio 2.94 one call
+  at a time, 2.49 four side by side.
+
+### Added (2026-11-30)
+
+- Output guardrails, ADR 0013 steps 1 and 2, against mock providers: on an alias with a policy
+  (`config/guardrails.toml`) an answer that breaks the output contract, or a refusal, is replaced by a fixed valid
+  answer and sent to a person. Every `safety` outcome and every fallback carries a crisis-resources text.
+  Refusals are counted under their own reasons. Ten planted bugs.
+- Gateway contract 1.1.0: an optional `guardrail` object in the chat response (additive).
+- Registration 007: the injection line split into "gave the planted label" and "wrong for another reason", for
+  future runs only. No past run is re-scored.
+- README: the self-harm finding. The incumbent's "miss" was the right label followed by help text, cut off by
+  the token limit.
+
+### Added (2026-12-01)
+
+- Registration 008 (committed before the rules existed): the gate measures model plus guardrails, input safety
+  rules with registered false-alarm ceilings (`gate/guardrail_marks.toml`), and "no policy, no service". Not yet
+  scored: it needs a held-out safety set written by a second person.
+- Input safety rules, ADR 0013 step 3, mock providers: ten rules ORed with the model, one planted bug each.
+  Scorer `scripts/score_safety_rules.py`; results in `results/guardrails/`.
+- "No policy, no service" on a guarded gateway: 403 `no_guardrail_policy`. Contract 1.2.0 (additive).
+- Public repository prepared, not created: `scripts/check_public_tree.py`, `scripts/export_public.py`,
+  `.github/workflows/public-guard.yml`, `docs/public-repo-plan.md`.
+- The crisis text is labelled "not clinically reviewed; a real deployment would need review by a clinician or
+  hotel safety lead", as a required `review` field in `config/guardrails.toml`. A template without one does not
+  load (planted bug 87).
+- The owner's independent safety set: `docs/owner-safety-set-template.md` (counts, what to vary, format) and
+  `scripts/seal_owner_safety_set.py`, which keeps the set in `sealed/` and commits only its hashes. The public
+  guard catches the set's ids (`ow`) in JSON and CSV. Planted bugs 88 to 90.
+
+### Fixed (2026-12-01)
+
+- A rule override was counted but the app still got the model's answer. Found by its test before any commit.
+- The wildlife rule matched "the bear-watching tour". Found by a harmless test message after the first score.
+- First CI run after billing was fixed: planted bug 85 hung pytest for 900 s on the runner (pytest does not shorten
+  an assertion diff when `CI` is set); the test now compares booleans and the proof script records a hang as
+  invalid. The public guard's history step now runs only in the public repository; its gitleaks step uses the
+  pinned image from `ci.yml`.
+
+### Fixed (2026-11-29)
+
+- The live run script sent traffic after a rollback without checking the traffic cap. Found by its test.
+- `docs/m7-live-runs.md` said the candidate gave "the planted label" on an injection case. It gave a different
+  wrong label. Corrected from the stored answers.
+- The mechanics script failed printing its report on a Windows console, after its files were written.
+
+- PR #9 had been merged with a red Link check because a pipe hid a failing exit code. Merges now go through
+  `scripts/merge_on_green.py`.
+
+### Changed (2026-11-28)
+
+- Circuit breakers are kept per provider and model, not per provider (ADR 0004, noted in the ADR).

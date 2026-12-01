@@ -1,0 +1,16 @@
+# Link check (CI job "Link check"). A broken link fails the job.
+# The private working repository's github.com pages answer 404 to an anonymous checker, so they are excluded.
+# The pattern ends in "/" or the end of the link, so the public copy (stage12-ai-platform-public) is still checked.
+exclude = [
+    '^https://github\.com/vamsialladev/stage12-ai-platform(/|$)',
+    # LinkedIn answers automated checkers with status 999 (seen in run 46278177138: the same profile link passed
+    # in run 46277998657 and failed one push later). The link is the owner's own profile; it is not checked here.
+    '^https://www\.linkedin\.com/',
+    '^http://localhost',
+    '^http://127\.0\.0\.1',
+]
+exclude_path = ["results"]
+max_retries = 2
+timeout = 20
+accept = ["200..=299", "429"]
+no_progress = true

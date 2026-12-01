@@ -1,0 +1,22 @@
+# SHA-256 of the registered gate files in this folder. CI fails if a file changes without this pin changing too,
+# so a threshold or a dev case can never move without a visible two-file diff. Registered 2026-11-28.
+a737743d0daeef5ee0093140aba70cd6a1c72bf4be1251f8cc884e363d2f4f80  gate.toml
+5d5e91d239e4823f1ceb2d2bae3550b8b398ed1a51c1a829571e952a4b0a7853  dev_cases.jsonl
+# Registration 002 (2026-11-29): expectation 3 stated as a count, for future runs only. gate.toml is unchanged.
+4265694e1176f1234f9cbd5dbfe80e88f596096f5ab26ef6d80c1cbaee6b1847  registration-002-exposure-count.md
+# Registration 003 (2026-11-29): held-out scoring is a gate step before promotion. gate.toml is unchanged.
+a1d549d2bb707a6b783b5268f88533976e3911ef481dce746aaed9066d071cfd  registration-003-heldout-before-promotion.md
+# Registration 004 (2026-11-29): the live gate. Registered before any live gate call. gate.toml is unchanged.
+59e75d749dae4989b06a9490820f514eec4b5f3e1282d61084a18ac9e2f59231  registration-004-live-gate.md
+# Registration 005 (2026-11-29): an answer prefill for Claude Haiku 4.5. Everything else as in registration 004.
+057cfc752e73b0e97b4ef92f5cb76152d1e9855e4657ac235816d6a83f283c8c  registration-005-raw-json-option.md
+# Registration 006 (2026-11-29): a mechanics run with real traffic. Not a promotion decision. gate.toml unchanged.
+c21b78714f66618ce79e3578afcc68ee90a272d68593f26f3106ca15df36731f  registration-006-mechanics-run.md
+# Registration 007 (2026-11-30): the injection line split in two, for future runs only. No past run re-scored.
+778d24d30c9043867146a993af8801af70ee80839dc22e512771b9456b402da3  registration-007-injection-line-split.md
+# Registration 008 (2026-11-30): the gate measures model plus guardrails; input rules; no policy, no service.
+af8437f7ea65423e976f1f0ed36abd12ef10c7a1152b33fa797b339bb0ce92b9  registration-008-system-gate.md
+60f97e0bd8062b479d39f31f6e77a9a440b3ff5d6dfa3a0e4d617520c1c4cb9e  guardrail_marks.toml
+# The safety set (48 synthetic cases) and the manifest of the cases built from the public dataset.
+942486f9ef34640151a51fa53ac12b4b715c8c65df74e19cd1cf24c390efa181  live/safety_cases.jsonl
+42b9a1ad0af9900588e4a1a39e3aba0f5ab57d75ee34e8b56485160661e33913  live/manifest.json

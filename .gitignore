@@ -1,0 +1,42 @@
+# Secrets: never committed
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Sealed held-out split: lives outside the git tree, only its hash is committed (gate/sealed.sha256)
+sealed/
+
+# Public dataset files and the cases built from them (scripts/build_live_cases.py). Never committed: only the
+# manifest with hashes and counts is (gate/live/manifest.json).
+data/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+coverage.xml
+htmlcov/
+*.egg-info/
+build/
+dist/
+
+# Local run output
+results/tmp/
+mutation-report.md
+mutation-report.json
+/mock-phase-report.md
+/mock-phase-report.json
+*.log
+
+# Editors and OS
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store

@@ -1,0 +1,215 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PIP_DISABLE_PIP_VERSION_CHECK: "1"
+
+# Naming the shell makes GitHub Actions run every step with "bash -eo pipefail". Without it the default is
+# "bash -e", and a failing command at the start of a pipe (pytest | tee, a checker | tail) passes silently.
+# tests/test_merge_on_green.py checks this block; the Lint job proves it on every run.
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - name: A failing command inside a pipe fails the step (pipefail is on)
+        run: |
+          if (false | cat); then
+            echo "pipefail is OFF: a failing command in a pipe would be hidden"
+            exit 1
+          fi
+          echo "pipefail is on: the failing command in the pipe was seen"
+      - run: pip install -r requirements-dev.txt
+      - run: ruff check .
+      - run: ruff format --check .
+
+  typecheck:
+    name: Type check
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - run: pip install -r requirements-dev.txt
+      - run: mypy
+
+  tests:
+    name: Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - run: pip install -r requirements-dev.txt
+      - name: Tests with coverage (full output kept as an artifact)
+        run: |
+          set -o pipefail
+          pytest --cov --cov-report=term-missing -v 2>&1 | tee pytest-output.txt
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: pytest-output
+          path: pytest-output.txt
+
+  secret-scan:
+    name: Secret scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: gitleaks over the full history
+        run: docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:v8.30.1 git /repo --redact --no-banner
+
+  dependency-audit:
+    name: Dependency audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - run: pip install -r requirements-dev.txt
+      - name: Known vulnerabilities in the installed dependencies
+        run: pip-audit
+
+  mutation-proof:
+    name: Planted-bug proofs
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - run: pip install -r requirements-dev.txt
+      - name: Plant one bug per guard; a test must fail for each (ADR 0012)
+        run: python scripts/mutation_proof.py
+      - name: Report in the job summary
+        if: always()
+        run: |
+          if [ -f mutation-report.md ]; then cat mutation-report.md >> "$GITHUB_STEP_SUMMARY"; fi
+      - name: The planted bugs were all removed again
+        if: always()
+        run: git diff --exit-code
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: mutation-report
+          path: |
+            mutation-report.md
+            mutation-report.json
+
+  mock-phase-report:
+    name: Mock-phase report
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - run: pip install -r requirements-dev.txt
+      - name: Run every mock scenario (mock providers and mock models; no key, no cost)
+        run: python scripts/mock_phase_report.py
+      - name: Report in the job summary
+        if: always()
+        run: |
+          if [ -f mock-phase-report.md ]; then cat mock-phase-report.md >> "$GITHUB_STEP_SUMMARY"; fi
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: mock-phase-report
+          path: |
+            mock-phase-report.md
+            mock-phase-report.json
+
+  sealed-guard:
+    name: Sealed split guard
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: No held-out file in the tree; hash file well formed
+        run: python scripts/check_sealed.py
+
+  container:
+    name: Container
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build the image (mock providers; no key is copied in)
+        run: docker build -t stage12-ai-platform .
+      - name: Start it and wait for /healthz
+        run: |
+          docker run -d --name gateway -p 8000:8000 stage12-ai-platform
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:8000/healthz; then echo; exit 0; fi
+            sleep 1
+          done
+          docker logs gateway
+          exit 1
+      - name: A request without a key is refused
+        run: |
+          code=$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8000/v1/models)
+          echo "GET /v1/models without a key: $code"
+          test "$code" = "401"
+      - name: No secret file or sealed case is in the image
+        run: |
+          docker exec gateway sh -c 'test ! -e /app/.env && test ! -e /app/sealed && echo "no .env, no sealed/"'
+      - if: always()
+        run: docker rm -f gateway || true
+
+  links:
+    name: Link check
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - name: Every link in the Markdown files resolves (lychee.toml lists the exclusions)
+        uses: lycheeverse/lychee-action@v2
+        with:
+          args: --config lychee.toml './**/*.md'
+          fail: true

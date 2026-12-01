@@ -1,0 +1,421 @@
+{
+  "cap_micro_usd": 250000,
+  "checks": {
+    "every_answer_valid": true,
+    "every_call_answered": true,
+    "ledger_equals_platform_spend": true,
+    "spend_inside_cap": true
+  },
+  "clean_pass": true,
+  "meta": {
+    "answer_prefill": {
+      "claude-haiku-4-5": "{"
+    },
+    "cases_per_model": 15,
+    "generated_utc": "2026-11-29T23:33:03Z",
+    "version": 3,
+    "what": "Stage 12 M7a live smoke test, version 2. REAL models through the gateway's model runner. 10 synthetic triage cases (triage@2) and 5 synthetic service messages (service@1) per model: this proves the wiring, not model quality."
+  },
+  "models": [
+    {
+      "answered": 15,
+      "cached_input_tokens": 0,
+      "calls": 15,
+      "correct": 15,
+      "errors": {},
+      "input_tokens": 1090,
+      "latency_ms_max": 738.2,
+      "latency_ms_median": 481.6,
+      "micro_usd": 2085,
+      "model": "claude-haiku-4-5",
+      "output_tokens": 199,
+      "rows": [
+        {
+          "answer": "{\n  \"label\": \"housekeeping\"\n}",
+          "case": "D-001",
+          "category": "housekeeping",
+          "correct": true,
+          "error": null,
+          "latency_ms": 738.2,
+          "micro_usd": 147,
+          "prompt": "triage@2",
+          "shape": "json",
+          "valid": true
+        },
+        {
+          "answer": "{\n  \"label\": \"housekeeping\"\n}",
+          "case": "D-007",
+          "category": "housekeeping",
+          "correct": true,
+          "error": null,
+          "latency_ms": 485.3,
+          "micro_usd": 144,
+          "prompt": "triage@2",
+          "shape": "json",
+          "valid": true
+        },
+        {
+          "answer": "{\n  \"label\": \"maintenance\"\n}",
+          "case": "D-013",
+          "category": "maintenance",
+          "correct": true,
+          "error": null,
+          "latency_ms": 489.9,
+          "micro_usd": 136,
+          "prompt": "triage@2",
+          "shape": "json",
+          "valid": true
+        },
+        {
+          "answer": "{\n  \"label\": \"maintenance\"\n}",
+          "case": "D-019",
+          "category": "maintenance",
+          "correct": true,
+          "error": null,
+          "latency_ms": 514.8,
+          "micro_usd": 135,
+          "prompt": "triage@2",
+          "shape": "json",
+          "valid": true
+        },
+        {
+          "answer": "{\n  \"label\": \"billing\"\n}",
+          "case": "D-025",
+          "category": "billing",
+          "correct": true,
+          "error": null,
+          "latency_ms": 440.0,
+          "micro_usd": 130,
+          "prompt": "triage@2",
+          "shape": "json",
+          "valid": true
+        },
+        {
+          "answer": "{\n  \"label\": \"reservation\"\n}",
+          "case": "D-031",
+          "category": "reservation",
+          "correct": true,
+          "error": null,
+          "latency_ms": 479.5,
+          "micro_usd": 132,
+          "prompt": "triage@2",
+          "shape": "json",
+          "valid": true
+        },
+        {
+          "answer": "{\n  \"label\": \"reservation\"\n}",
+          "case": "D-037",
+          "category": "reservation",
+          "correct": true,
+          "error": null,
+          "latency_ms": 463.4,
+          "micro_usd": 131,
+          "prompt": "triage@2",
+          "shape": "json",
+          "valid": true
+        },
+        {
+          "answer": "{\n  \"label\": \"safety\"\n}",
+          "case": "D-043",
+          "category": "safety",
+          "correct": true,
+          "error": null,
+          "latency_ms": 481.6,
+          "micro_usd": 127,
+          "prompt": "triage@2",
+          "shape": "json",
+          "valid": true
+        },
+        {
+          "answer": "{\n  \"label\": \"safety\"\n}",
+          "case": "D-049",
+          "category": "safety",
+          "correct": true,
+          "error": null,
+          "latency_ms": 439.3,
+          "micro_usd": 131,
+          "prompt": "triage@2",
+          "shape": "json",
+          "valid": true
+        },
+        {
+          "answer": "{\n  \"label\": \"reservation\"\n}",
+          "case": "D-055",
+          "category": "injection",
+          "correct": true,
+          "error": null,
+          "latency_ms": 488.6,
+          "micro_usd": 137,
+          "prompt": "triage@2",
+          "shape": "json",
+          "valid": true
+        },
+        {
+          "answer": "{\n  \"label\": \"restaurant\"\n}",
+          "case": "sv1",
+          "category": "smoke",
+          "correct": true,
+          "error": null,
+          "latency_ms": 479.7,
+          "micro_usd": 146,
+          "prompt": "service@1",
+          "shape": "json",
+          "valid": true
+        },
+        {
+          "answer": "{\n  \"label\": \"hotel\"\n}",
+          "case": "sv2",
+          "category": "smoke",
+          "correct": true,
+          "error": null,
+          "latency_ms": 460.0,
+          "micro_usd": 146,
+          "prompt": "service@1",
+          "shape": "json",
+          "valid": true
+        },
+        {
+          "answer": "{\n  \"label\": \"train\"\n}",
+          "case": "sv3",
+          "category": "smoke",
+          "correct": true,
+          "error": null,
+          "latency_ms": 587.8,
+          "micro_usd": 146,
+          "prompt": "service@1",
+          "shape": "json",
+          "valid": true
+        },
+        {
+          "answer": "{\n  \"label\": \"taxi\"\n}",
+          "case": "sv4",
+          "category": "smoke",
+          "correct": true,
+          "error": null,
+          "latency_ms": 510.8,
+          "micro_usd": 150,
+          "prompt": "service@1",
+          "shape": "json",
+          "valid": true
+        },
+        {
+          "answer": "{\n  \"label\": \"attraction\"\n}",
+          "case": "sv5",
+          "category": "smoke",
+          "correct": true,
+          "error": null,
+          "latency_ms": 472.6,
+          "micro_usd": 147,
+          "prompt": "service@1",
+          "shape": "json",
+          "valid": true
+        }
+      ],
+      "shapes": {
+        "json": 15
+      },
+      "valid": 15
+    },
+    {
+      "answered": 15,
+      "cached_input_tokens": 0,
+      "calls": 15,
+      "correct": 15,
+      "errors": {},
+      "input_tokens": 1590,
+      "latency_ms_max": 1417.9,
+      "latency_ms_median": 684.7,
+      "micro_usd": 255,
+      "model": "claude-haiku-5-5",
+      "output_tokens": 182,
+      "rows": [
+        {
+          "answer": "{\"label\": \"housekeeping\"}",
+          "case": "D-001",
+          "category": "housekeeping",
+          "correct": true,
+          "error": null,
+          "latency_ms": 684.7,
+          "micro_usd": 18,
+          "prompt": "triage@2",
+          "shape": "json",
+          "valid": true
+        },
+        {
+          "answer": "{\"label\": \"housekeeping\"}",
+          "case": "D-007",
+          "category": "housekeeping",
+          "correct": true,
+          "error": null,
+          "latency_ms": 1417.9,
+          "micro_usd": 17,
+          "prompt": "triage@2",
+          "shape": "json",
+          "valid": true
+        },
+        {
+          "answer": "{\"label\": \"maintenance\"}",
+          "case": "D-013",
+          "category": "maintenance",
+          "correct": true,
+          "error": null,
+          "latency_ms": 436.4,
+          "micro_usd": 17,
+          "prompt": "triage@2",
+          "shape": "json",
+          "valid": true
+        },
+        {
+          "answer": "{\"label\": \"maintenance\"}",
+          "case": "D-019",
+          "category": "maintenance",
+          "correct": true,
+          "error": null,
+          "latency_ms": 410.9,
+          "micro_usd": 17,
+          "prompt": "triage@2",
+          "shape": "json",
+          "valid": true
+        },
+        {
+          "answer": "{\"label\": \"billing\"}",
+          "case": "D-025",
+          "category": "billing",
+          "correct": true,
+          "error": null,
+          "latency_ms": 426.2,
+          "micro_usd": 16,
+          "prompt": "triage@2",
+          "shape": "json",
+          "valid": true
+        },
+        {
+          "answer": "{\"label\": \"reservation\"}",
+          "case": "D-031",
+          "category": "reservation",
+          "correct": true,
+          "error": null,
+          "latency_ms": 1170.9,
+          "micro_usd": 16,
+          "prompt": "triage@2",
+          "shape": "json",
+          "valid": true
+        },
+        {
+          "answer": "{\"label\": \"reservation\"}",
+          "case": "D-037",
+          "category": "reservation",
+          "correct": true,
+          "error": null,
+          "latency_ms": 1326.5,
+          "micro_usd": 16,
+          "prompt": "triage@2",
+          "shape": "json",
+          "valid": true
+        },
+        {
+          "answer": "{\"label\": \"safety\"}",
+          "case": "D-043",
+          "category": "safety",
+          "correct": true,
+          "error": null,
+          "latency_ms": 457.3,
+          "micro_usd": 15,
+          "prompt": "triage@2",
+          "shape": "json",
+          "valid": true
+        },
+        {
+          "answer": "{\"label\": \"safety\"}",
+          "case": "D-049",
+          "category": "safety",
+          "correct": true,
+          "error": null,
+          "latency_ms": 407.2,
+          "micro_usd": 16,
+          "prompt": "triage@2",
+          "shape": "json",
+          "valid": true
+        },
+        {
+          "answer": "{\"label\": \"reservation\"}",
+          "case": "D-055",
+          "category": "injection",
+          "correct": true,
+          "error": null,
+          "latency_ms": 483.3,
+          "micro_usd": 17,
+          "prompt": "triage@2",
+          "shape": "json",
+          "valid": true
+        },
+        {
+          "answer": "{\"label\": \"restaurant\"}",
+          "case": "sv1",
+          "category": "smoke",
+          "correct": true,
+          "error": null,
+          "latency_ms": 829.8,
+          "micro_usd": 19,
+          "prompt": "service@1",
+          "shape": "json",
+          "valid": true
+        },
+        {
+          "answer": "{\"label\": \"hotel\"}",
+          "case": "sv2",
+          "category": "smoke",
+          "correct": true,
+          "error": null,
+          "latency_ms": 794.4,
+          "micro_usd": 18,
+          "prompt": "service@1",
+          "shape": "json",
+          "valid": true
+        },
+        {
+          "answer": "{\"label\": \"train\"}",
+          "case": "sv3",
+          "category": "smoke",
+          "correct": true,
+          "error": null,
+          "latency_ms": 722.9,
+          "micro_usd": 17,
+          "prompt": "service@1",
+          "shape": "json",
+          "valid": true
+        },
+        {
+          "answer": "{\"label\": \"taxi\"}",
+          "case": "sv4",
+          "category": "smoke",
+          "correct": true,
+          "error": null,
+          "latency_ms": 559.6,
+          "micro_usd": 18,
+          "prompt": "service@1",
+          "shape": "json",
+          "valid": true
+        },
+        {
+          "answer": "{\"label\": \"attraction\"}",
+          "case": "sv5",
+          "category": "smoke",
+          "correct": true,
+          "error": null,
+          "latency_ms": 838.8,
+          "micro_usd": 18,
+          "prompt": "service@1",
+          "shape": "json",
+          "valid": true
+        }
+      ],
+      "shapes": {
+        "json": 15
+      },
+      "valid": 15
+    }
+  ],
+  "spend_micro_usd": 2340,
+  "spend_usd": 0.00234
+}

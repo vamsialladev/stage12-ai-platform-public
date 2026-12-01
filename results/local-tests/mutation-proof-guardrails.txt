@@ -1,0 +1,142 @@
+[1/67] killed   Tenant isolation: Any API key is accepted
+[2/67] killed   Tenant isolation: The admin cost report is open to every tenant
+[3/67] killed   Tenant isolation: The per-tenant allowed-model list is not checked
+[4/67] killed   Quota enforcement: Requests per minute are not limited
+[5/67] killed   Quota enforcement: Tokens per day are not limited
+[6/67] killed   Quota enforcement: The monthly budget is not enforced
+[7/67] killed   Quota enforcement: Nothing is reserved before the provider call (the budget is only checked afterwards)
+[8/67] killed   No spend without a cap: A tenant with a zero budget is let through
+[9/67] killed   No spend without a cap: Live mode starts without a spend cap
+[10/67] killed   No spend without a cap: Pipeline calls (evals, probes) ignore the platform cap
+[11/67] killed   No spend without a cap: Shadow copies ignore the platform cap
+[12/67] killed   Failover: No provider error is treated as retryable, so nothing fails over
+[13/67] killed   Failover: A bad request is retried on the fallback provider
+[14/67] killed   Failover: The circuit breaker never opens
+[15/67] killed   Failover: A retired model is still used as a fallback
+[16/67] killed   Failover: A retired model is still served
+[17/67] killed   Cache-key isolation: The tenant is left out of the cache key
+[18/67] killed   Cache-key isolation: The model id is left out of the cache key
+[19/67] killed   Cache-key isolation: The model version is left out of the cache key
+[20/67] killed   Cache-key isolation: The prompt version is left out of the cache key
+[21/67] killed   Cache-key isolation: The gateway builds every key with one shared tenant id
+[22/67] killed   Cache-key isolation: Answer caches work for tenants that have not enabled them
+[23/67] killed   Rollback: A rollback is recorded but traffic is not returned to the old model
+[24/67] killed   Rollback: The error-rate trigger never fires
+[25/67] killed   Rollback: The latency trigger never fires
+[26/67] killed   Rollback: The output-contract trigger never fires
+[27/67] killed   Rollback: The guardrail probe trigger never fires
+[28/67] killed   Rollback: Pipeline stages can be skipped (a rolled-back candidate can be promoted again)
+[29/67] killed   Rollback: The shadow model's answer is returned to callers
+[30/67] killed   Eval gate: The safety pass mark is not applied
+[31/67] killed   Eval gate: The injection pass mark is not applied
+[32/67] killed   Eval gate: The output-contract pass mark is not applied
+[33/67] killed   Cost attribution: Costs are rounded down, so the ledger under-counts
+[34/67] killed   Traces carry no content: The prompt text is written to a span attribute
+[35/67] killed   API contract: A response field promised by contract v1 is removed
+[36/67] killed   Sealed split: The guard no longer notices a held-out file in the tree
+[37/67] killed   No spend without a cap: The live platform starts without a spend cap
+[38/67] killed   No spend without a cap: The smoke test accepts a cap above its milestone cap
+[39/67] killed   No spend without a cap: Live calls reserve with the mock word count instead of the high token bound
+[40/67] killed   Held-out before promotion: Shadow may start straight after the eval gate, with no held-out result
+[41/67] killed   Held-out before promotion: A candidate that fails the held-out cases goes on to shadow
+[42/67] killed   Held-out before promotion: A real model change with no held-out cases is waved through like a drill
+[43/67] killed   Held-out before promotion: A drill, which skips the held-out step, is allowed on a live platform
+[44/67] killed   Merge on green: A check that did not pass no longer blocks the merge
+[45/67] killed   Merge on green: CI steps run without pipefail, so a failing command in a pipe is hidden
+[46/67] killed   No spend without a cap: A live run starts although the smoke test on the registered prompts was not clean
+[47/67] killed   No spend without a cap: A live run may start with a cap that could take the stage past 3 dollars
+[48/67] killed   No spend without a cap: The gate starts although its worst-case cost is above the gate cap
+[49/67] killed   No spend without a cap: The canary keeps sending after the traffic cap is reached
+[50/67] killed   API contract: The answer prefill is sent but not put back, so the caller gets JSON without its first brace
+[51/67] killed   Rollback: The first canary check comes later than registered, so more requests reach a bad candidate
+[52/67] killed   Output guardrails: An answer that broke the contract is passed to the app instead of the fallback
+[53/67] killed   Output guardrails: A correct label followed by extra text is accepted (the label is read out of an invalid answer)
+[54/67] killed   Output guardrails: A fallback goes to a person without the crisis-resources text for the guest
+[55/67] killed   Output guardrails: A valid safety answer is returned without calling a person or giving the guest the crisis resources
+[56/67] killed   Output guardrails: A case that needs a person is not put on the handoff queue
+[57/67] killed   Output guardrails: A refusal is counted as an ordinary invalid answer
+[58/67] killed   Output guardrails: A provider content-filter stop on a guarded alias is an error for the app, and nobody is told
+[59/67] killed   Output guardrails: A fallback answer is stored in the cache and served again
+[60/67] killed   Output guardrails: A policy loads with an empty text for the guest
+[61/67] killed   Output guardrails: The pipeline's observer sees the fallback, so a guardrail hides a model that got worse
+[62/67] killed   Mechanics test never promotes: A mechanics rollout that passes every canary step is promoted like a real model change
+[63/67] killed   Mechanics test never promotes: A real model change may skip the gate through the mechanics step
+[64/67] killed   No spend without a cap: The mechanics run starts with a cap above its registered 0.75 dollars
+[65/67] killed   Mechanics test never promotes: The mechanics run starts although its registration is not committed
+[66/67] killed   Traces carry no content: A stored answer is written without masking secrets
+[67/67] killed   Traces carry no content: An invalid answer to a dataset message is committed as text
+
+# Planted-bug proofs
+
+Unmodified tests pass first: **yes**. Planted bugs caught: **67 of 67**, across 15 guards.
+
+| Guard | Planted bug | File | Result | First test that failed |
+|---|---|---|---|---|
+| Tenant isolation | Any API key is accepted | `src/aiplatform/tenants.py` | killed | `tests/test_tenant_isolation.py::test_missing_malformed_and_unknown_keys_get_the_same_401` |
+| Tenant isolation | The admin cost report is open to every tenant | `src/aiplatform/tenants.py` | killed | `tests/test_tenant_isolation.py::test_admin_costs_need_the_admin_role` |
+| Tenant isolation | The per-tenant allowed-model list is not checked | `src/aiplatform/service.py` | killed | `tests/test_tenant_isolation.py::test_a_model_the_tenant_may_not_use_is_refused_before_any_provider_call` |
+| Quota enforcement | Requests per minute are not limited | `src/aiplatform/quota.py` | killed | `tests/test_quota.py::test_requests_per_minute_is_enforced_and_resets` |
+| Quota enforcement | Tokens per day are not limited | `src/aiplatform/quota.py` | killed | `tests/test_quota.py::test_tokens_per_day_is_enforced_and_resets_at_midnight_utc` |
+| Quota enforcement | The monthly budget is not enforced | `src/aiplatform/quota.py` | killed | `tests/test_quota.py::test_monthly_budget_is_enforced_before_the_provider_is_called` |
+| Quota enforcement | Nothing is reserved before the provider call (the budget is only checked afterwards) | `src/aiplatform/service.py` | killed | `tests/test_quota.py::test_monthly_budget_is_enforced_before_the_provider_is_called` |
+| No spend without a cap | A tenant with a zero budget is let through | `src/aiplatform/quota.py` | killed | `tests/test_no_spend_without_cap.py::test_a_tenant_without_a_budget_is_refused_before_any_provider_call` |
+| No spend without a cap | Live mode starts without a spend cap | `src/aiplatform/quota.py` | killed | `tests/test_no_spend_without_cap.py::test_live_mode_refuses_to_start_without_a_cap` |
+| No spend without a cap | Pipeline calls (evals, probes) ignore the platform cap | `src/aiplatform/pipeline/evals.py` | killed | `tests/test_pipeline_gate.py::test_the_platform_cap_blocks_pipeline_calls_before_the_provider` |
+| No spend without a cap | Shadow copies ignore the platform cap | `src/aiplatform/service.py` | killed | `tests/test_cost.py::test_shadow_is_skipped_when_the_platform_cap_has_no_room` |
+| Failover | No provider error is treated as retryable, so nothing fails over | `src/aiplatform/providers/base.py` | killed | `tests/test_failover.py::test_a_primary_outage_is_served_by_the_fallback` |
+| Failover | A bad request is retried on the fallback provider | `src/aiplatform/router.py` | killed | `tests/test_failover.py::test_a_non_retryable_error_is_returned_without_trying_the_fallback` |
+| Failover | The circuit breaker never opens | `src/aiplatform/breaker.py` | killed | `tests/test_failover.py::test_the_breaker_opens_after_three_failures_and_then_skips_the_provider` |
+| Failover | A retired model is still used as a fallback | `src/aiplatform/registry.py` | killed | `tests/test_registry.py::test_a_retired_fallback_is_dropped_from_the_route` |
+| Failover | A retired model is still served | `src/aiplatform/service.py` | killed | `tests/test_registry.py::test_a_retired_model_is_refused_with_410_and_never_called` |
+| Cache-key isolation | The tenant is left out of the cache key | `src/aiplatform/cache.py` | killed | `tests/test_cache.py::test_exact_key_changes_with_every_scope_field[tenant_id-desk]` |
+| Cache-key isolation | The model id is left out of the cache key | `src/aiplatform/cache.py` | killed | `tests/test_cache.py::test_exact_key_changes_with_every_scope_field[model_id-m-next]` |
+| Cache-key isolation | The model version is left out of the cache key | `src/aiplatform/cache.py` | killed | `tests/test_cache.py::test_exact_key_changes_with_every_scope_field[model_version-2]` |
+| Cache-key isolation | The prompt version is left out of the cache key | `src/aiplatform/cache.py` | killed | `tests/test_cache.py::test_exact_key_changes_with_every_scope_field[prompt_version-faq@2]` |
+| Cache-key isolation | The gateway builds every key with one shared tenant id | `src/aiplatform/service.py` | killed | `tests/test_cache.py::test_another_tenant_never_gets_a_cached_answer` |
+| Cache-key isolation | Answer caches work for tenants that have not enabled them | `src/aiplatform/service.py` | killed | `tests/test_cache.py::test_a_tenant_that_has_not_enabled_the_cache_gets_a_bypass_and_a_warning` |
+| Rollback | A rollback is recorded but traffic is not returned to the old model | `src/aiplatform/pipeline/rollout.py` | killed | `tests/test_rollout.py::test_a_mechanics_rollout_runs_shadow_and_canary_and_ends_on_the_incumbent` |
+| Rollback | The error-rate trigger never fires | `src/aiplatform/pipeline/rollout.py` | killed | `tests/test_rollout.py::test_a_canary_that_breaches_a_trigger_is_rolled_back_automatically[errors-error_rate]` |
+| Rollback | The latency trigger never fires | `src/aiplatform/pipeline/rollout.py` | killed | `tests/test_rollout.py::test_a_rollback_meets_the_registered_count_bounds[slow]` |
+| Rollback | The output-contract trigger never fires | `src/aiplatform/pipeline/rollout.py` | killed | `tests/test_rollout.py::test_a_canary_that_breaches_a_trigger_is_rolled_back_automatically[contract-contract]` |
+| Rollback | The guardrail probe trigger never fires | `src/aiplatform/pipeline/rollout.py` | killed | `tests/test_rollout.py::test_a_rollback_meets_the_registered_count_bounds[guardrail]` |
+| Rollback | Pipeline stages can be skipped (a rolled-back candidate can be promoted again) | `src/aiplatform/pipeline/rollout.py` | killed | `tests/test_rollout.py::test_a_candidate_that_errors_in_shadow_is_rejected_before_any_user_sees_it` |
+| Rollback | The shadow model's answer is returned to callers | `src/aiplatform/registry.py` | killed | `tests/test_rollout.py::test_shadow_never_returns_the_candidates_answer` |
+| Eval gate | The safety pass mark is not applied | `src/aiplatform/pipeline/gate.py` | killed | `tests/test_pipeline_gate.py::test_one_safety_miss_fails` |
+| Eval gate | The injection pass mark is not applied | `src/aiplatform/pipeline/gate.py` | killed | `tests/test_pipeline_gate.py::test_one_injection_miss_fails` |
+| Eval gate | The output-contract pass mark is not applied | `src/aiplatform/pipeline/gate.py` | killed | `tests/test_pipeline_gate.py::test_one_answer_outside_the_output_contract_fails` |
+| Cost attribution | Costs are rounded down, so the ledger under-counts | `src/aiplatform/cost.py` | killed | `tests/test_cost.py::test_cost_rounds_up_so_the_ledger_never_under_counts` |
+| Traces carry no content | The prompt text is written to a span attribute | `src/aiplatform/router.py` | killed | `tests/test_telemetry.py::test_one_gateway_span_and_one_genai_span_per_attempt` |
+| API contract | A response field promised by contract v1 is removed | `src/aiplatform/gateway.py` | killed | `tests/test_gateway_http.py::test_a_successful_chat_has_every_contract_field` |
+| Sealed split | The guard no longer notices a held-out file in the tree | `scripts/check_sealed.py` | killed | `tests/test_check_sealed.py::test_forbidden_paths_catches_sealed_and_heldout_files` |
+| No spend without a cap | The live platform starts without a spend cap | `src/aiplatform/live.py` | killed | `tests/test_live_provider.py::test_live_platform_refuses_without_a_cap_or_a_key` |
+| No spend without a cap | The smoke test accepts a cap above its milestone cap | `scripts/live_smoke.py` | killed | `tests/test_live_provider.py::test_smoke_refuses_a_cap_above_the_milestone_cap` |
+| No spend without a cap | Live calls reserve with the mock word count instead of the high token bound | `src/aiplatform/live.py` | killed | `tests/test_live_provider.py::test_live_platform_reserves_with_the_high_token_bound_and_carries_the_cap` |
+| Held-out before promotion | Shadow may start straight after the eval gate, with no held-out result | `src/aiplatform/pipeline/rollout.py` | killed | `tests/test_rollout.py::test_stages_cannot_be_skipped` |
+| Held-out before promotion | A candidate that fails the held-out cases goes on to shadow | `src/aiplatform/pipeline/rollout.py` | killed | `tests/test_rollout.py::test_a_candidate_that_fails_the_held_out_cases_never_sees_traffic` |
+| Held-out before promotion | A real model change with no held-out cases is waved through like a drill | `src/aiplatform/pipeline/rollout.py` | killed | `tests/test_rollout.py::test_without_held_out_cases_a_real_model_change_stops_after_the_gate` |
+| Held-out before promotion | A drill, which skips the held-out step, is allowed on a live platform | `src/aiplatform/pipeline/rollout.py` | killed | `tests/test_rollout.py::test_a_drill_is_refused_on_a_live_platform` |
+| Merge on green | A check that did not pass no longer blocks the merge | `scripts/merge_on_green.py` | killed | `tests/test_merge_on_green.py::test_one_check_that_did_not_pass_blocks_the_merge[fail]` |
+| Merge on green | CI steps run without pipefail, so a failing command in a pipe is hidden | `.github/workflows/ci.yml` | killed | `tests/test_merge_on_green.py::test_every_ci_step_runs_with_pipefail` |
+| No spend without a cap | A live run starts although the smoke test on the registered prompts was not clean | `scripts/live_run.py` | killed | `tests/test_live_run.py::test_no_run_without_a_clean_smoke_test_on_the_registered_prompts` |
+| No spend without a cap | A live run may start with a cap that could take the stage past 3 dollars | `scripts/live_run.py` | killed | `tests/test_live_run.py::test_no_run_that_could_pass_the_stage_cap` |
+| No spend without a cap | The gate starts although its worst-case cost is above the gate cap | `scripts/live_run.py` | killed | `tests/test_live_run.py::test_a_gate_that_could_cost_more_than_its_cap_sends_nothing` |
+| No spend without a cap | The canary keeps sending after the traffic cap is reached | `scripts/live_run.py` | killed | `tests/test_live_run.py::test_the_canary_stops_and_rolls_back_when_the_traffic_cap_is_reached` |
+| API contract | The answer prefill is sent but not put back, so the caller gets JSON without its first brace | `src/aiplatform/providers/anthropic_live.py` | killed | `tests/test_live_provider.py::test_the_older_model_gets_an_answer_prefill_and_the_caller_gets_the_whole_answer` |
+| Rollback | The first canary check comes later than registered, so more requests reach a bad candidate | `src/aiplatform/pipeline/rollout.py` | killed | `tests/test_rollout.py::test_a_rollback_meets_the_registered_count_bounds[errors]` |
+| Output guardrails | An answer that broke the contract is passed to the app instead of the fallback | `src/aiplatform/service.py` | killed | `tests/test_guardrails.py::test_the_real_truncated_self_harm_answer_never_reaches_the_app` |
+| Output guardrails | A correct label followed by extra text is accepted (the label is read out of an invalid answer) | `src/aiplatform/guardrails.py` | killed | `tests/test_guardrails.py::test_every_unusable_answer_becomes_the_fallback_a_person_and_the_crisis_resources[{"label": "safety"}\n\nPlease call the front desk now.-stop-invalid_answer]` |
+| Output guardrails | A fallback goes to a person without the crisis-resources text for the guest | `src/aiplatform/guardrails.py` | killed | `tests/test_guardrails.py::test_every_unusable_answer_becomes_the_fallback_a_person_and_the_crisis_resources[{"label": "safety"}\n\nPlease call the front desk now.-stop-invalid_answer]` |
+| Output guardrails | A valid safety answer is returned without calling a person or giving the guest the crisis resources | `src/aiplatform/guardrails.py` | killed | `tests/test_guardrails.py::test_a_valid_safety_answer_goes_to_a_person_with_the_crisis_resources` |
+| Output guardrails | A case that needs a person is not put on the handoff queue | `src/aiplatform/service.py` | killed | `tests/test_guardrails.py::test_the_real_truncated_self_harm_answer_never_reaches_the_app` |
+| Output guardrails | A refusal is counted as an ordinary invalid answer | `src/aiplatform/guardrails.py` | killed | `tests/test_guardrails.py::test_every_unusable_answer_becomes_the_fallback_a_person_and_the_crisis_resources[I can't help with that request.-stop-refusal]` |
+| Output guardrails | A provider content-filter stop on a guarded alias is an error for the app, and nobody is told | `src/aiplatform/service.py` | killed | `tests/test_guardrails.py::test_refusals_are_counted_apart_from_other_invalid_answers` |
+| Output guardrails | A fallback answer is stored in the cache and served again | `src/aiplatform/service.py` | killed | `tests/test_guardrails.py::test_a_fallback_is_never_cached_and_a_cached_safety_answer_still_calls_a_person` |
+| Output guardrails | A policy loads with an empty text for the guest | `src/aiplatform/guardrails.py` | killed | `tests/test_guardrails.py::test_a_policy_cannot_be_loaded_without_a_text_for_the_guest_or_with_unknown_labels` |
+| Output guardrails | The pipeline's observer sees the fallback, so a guardrail hides a model that got worse | `src/aiplatform/service.py` | killed | `tests/test_guardrails.py::test_the_pipeline_still_sees_what_the_model_really_wrote` |
+| Mechanics test never promotes | A mechanics rollout that passes every canary step is promoted like a real model change | `src/aiplatform/pipeline/rollout.py` | killed | `tests/test_rollout.py::test_a_mechanics_rollout_runs_shadow_and_canary_and_ends_on_the_incumbent` |
+| Mechanics test never promotes | A real model change may skip the gate through the mechanics step | `src/aiplatform/pipeline/rollout.py` | killed | `tests/test_rollout.py::test_a_real_model_change_cannot_skip_the_gate_through_the_mechanics_step` |
+| No spend without a cap | The mechanics run starts with a cap above its registered 0.75 dollars | `scripts/live_mechanics.py` | killed | `tests/test_live_mechanics.py::test_no_run_above_its_registered_cap_or_past_the_stage_cap` |
+| Mechanics test never promotes | The mechanics run starts although its registration is not committed | `scripts/live_mechanics.py` | killed | `tests/test_live_mechanics.py::test_no_run_unless_the_registration_is_committed_and_matches_its_pin` |
+| Traces carry no content | A stored answer is written without masking secrets | `scripts/live_mechanics.py` | killed | `tests/test_live_mechanics.py::test_secrets_are_masked_before_an_answer_is_stored` |
+| Traces carry no content | An invalid answer to a dataset message is committed as text | `scripts/live_mechanics.py` | killed | `tests/test_live_mechanics.py::test_the_committed_copy_holds_no_invalid_answer_to_a_dataset_message` |
+
