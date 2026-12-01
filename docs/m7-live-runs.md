@@ -17,7 +17,7 @@
 
 ## The gate result
 
-Claude Haiku 5.5 (candidate) against Claude Haiku 4.5 (incumbent). Full table in `docs/session-handoff.md`.
+Claude Haiku 5.5 (candidate) against Claude Haiku 4.5 (incumbent). Full table in the stored run, [results/live/run-20261129T233332Z.md](../results/live/run-20261129T233332Z.md).
 
 - Accuracy was level: 957 of 990 against 959 of 990 on the main cases.
 - Cost was about an eighth, from measured tokens, although the candidate used 43% more input tokens.
@@ -34,7 +34,7 @@ Claude Haiku 5.5 (candidate) against Claude Haiku 4.5 (incumbent). Full table in
   laptop with four calls side by side; it may not be how the two models compare under other conditions.
 
 A rejected candidate sees no traffic, so there is no real-model shadow, canary or rollback number. Nothing was
-changed or re-run after the result. What to do next is the owner's decision 1 in the handoff.
+changed or re-run after the result. The owner decided next steps on 2026-11-30: keep the result, and put guardrails around any model (ADR 0013).
 
 ## The mechanics run (registration 006): a mechanics test, not a promotion decision
 

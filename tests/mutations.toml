@@ -753,3 +753,11 @@ file = "scripts/check_public_tree.py"
 find = "            if rows:"
 replace = "            if False:"
 tests = ["tests/test_seal_owner_safety_set.py"]
+
+[[mutation]]
+guard = "Sealed split"
+bug = "The public export keeps a link to a file it leaves out"
+file = "scripts/export_public.py"
+find = "            if resolved in EXCLUDE:"
+replace = "            if False:"
+tests = ["tests/test_check_public_tree.py"]

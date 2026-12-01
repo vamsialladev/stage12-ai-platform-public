@@ -16,6 +16,8 @@ from __future__ import annotations
 import argparse
 import io
 import json
+import posixpath
+import re
 import shutil
 import subprocess
 import sys
@@ -30,6 +32,25 @@ from scripts import check_public_tree  # noqa: E402
 # Internal working notes: the owner's decisions, account limits, key expiry and billing. Not secrets, but not
 # for a public repository. Everything they point to is in the verification log and the docs that stay.
 EXCLUDE = ("docs/session-handoff.md",)
+
+
+MARKDOWN_LINK = re.compile(r"\]\(([^)\s#]+)")
+
+
+def links_to_excluded(out: Path) -> list[str]:
+    """Markdown links to a path the export leaves out: they would be broken links in the public copy.
+
+    The first public push failed its link check on one: the README linked to docs/session-handoff.md."""
+    found: list[str] = []
+    for path in sorted(out.rglob("*.md"), key=lambda p: p.relative_to(out).as_posix()):
+        rel = path.relative_to(out).as_posix()
+        for target in MARKDOWN_LINK.findall(path.read_text(encoding="utf-8")):
+            if "://" in target or target.startswith("mailto:"):
+                continue
+            resolved = posixpath.normpath(posixpath.join(posixpath.dirname(rel), target))
+            if resolved in EXCLUDE:
+                found.append(f"{rel}: links to {resolved}, which the export leaves out")
+    return found
 
 
 def committed_tree(ref: str = "HEAD") -> bytes:
@@ -60,7 +81,7 @@ def export(out: Path, archive: bytes, commit: str) -> list[str]:
                 continue
             target.write_bytes(source.read())
             count += 1
-    found = check_public_tree.problems(out)
+    found = check_public_tree.problems(out) + links_to_excluded(out)
     if found:
         return found
     manifest = {"source_commit": commit, "files": count, "excluded": list(EXCLUDE)}
