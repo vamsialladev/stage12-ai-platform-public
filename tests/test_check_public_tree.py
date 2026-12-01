@@ -112,6 +112,28 @@ def test_the_committed_tree_of_this_repository_exports_clean(tmp_path: Path) -> 
     assert (out / "PUBLIC_EXPORT.json").is_file() and not (out / "docs" / "session-handoff.md").exists()
 
 
+def test_the_export_refuses_a_link_to_a_file_it_leaves_out(tmp_path: Path) -> None:
+    # The first public push failed its link check: the README linked to docs/session-handoff.md.
+    buffer = io.BytesIO()
+    with tarfile.open(fileobj=buffer, mode="w") as tar:
+        for name, body in (
+            ("README.md", b"See [notes](docs/session-handoff.md) and [plan](docs/plan.md).\n"),
+            (
+                "docs/other.md",
+                b"[back](../docs/session-handoff.md#top) [web](https://example.com/session-handoff.md)\n",
+            ),
+            ("docs/session-handoff.md", b"internal notes\n"),
+            ("gate/sealed.sha256", b"a" * 64 + b"  x.jsonl\n"),
+        ):
+            info = tarfile.TarInfo(name)
+            info.size = len(body)
+            tar.addfile(info, io.BytesIO(body))
+    assert export_public.export(tmp_path / "out", buffer.getvalue(), "abc123") == [
+        "README.md: links to docs/session-handoff.md, which the export leaves out",
+        "docs/other.md: links to docs/session-handoff.md, which the export leaves out",
+    ]
+
+
 def test_the_export_leaves_out_working_notes_and_refuses_a_dirty_result(tmp_path: Path) -> None:
     buffer = io.BytesIO()
     with tarfile.open(fileobj=buffer, mode="w") as tar:

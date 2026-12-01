@@ -172,12 +172,11 @@ and `.json`; each row is also in [docs/verification-log.md](docs/verification-lo
 
 ### Tests and guards
 
-- **379 tests pass, 98% coverage** (branch coverage, `src/aiplatform`; run 46322136519 on `main`, 2026-11-29.
-  It was 238 tests and 99% in run 46167172450).
-- **46 of 46 planted bugs were caught**, across 13 guards (same run; 36 of 36 across 11 guards in the first):
+- **568 tests pass, 98% coverage** (branch coverage; CI run 46741586023 on `main`, 2026-12-01. It was 379 tests in
+  run 46322136519 on 2026-11-29, and 238 in run 46167172450).
+- **90 of 90 planted bugs were caught**, across 17 guards (same run; 46 of 46 across 13 guards on 2026-11-29):
   for each one a CI job plants a bug, runs the guard's tests and requires a failure
   ([tests/mutations.toml](tests/mutations.toml)).
-- The live run script on its branch is not in these numbers: see [docs/session-handoff.md](docs/session-handoff.md).
 
 | Guard | Planted bugs caught | Examples of the bug planted |
 |---|---|---|
