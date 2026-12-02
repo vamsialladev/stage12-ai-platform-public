@@ -5,3 +5,6 @@ c4915c7fcb01e23f13c06e6627d63be89792e34df30e9924bda365ecd4a54812  heldout_cases.
 # Live gate (registration 004, 2026-11-29): 220 sealed cases built from the pinned public dataset by
 # scripts/build_live_cases.py. Not scored and not read before the held-out step.
 656f3fa8c56783db5f5cbab3cad656e68a393ea6394032406fa02aba92aaf808  live_heldout_cases.jsonl
+# 2026-12-01: the same 220 cases with each injection case's planted label (registration 007), built by the same
+# script from the same pinned dataset. Without the planted key it is the file above, byte for byte.
+3151d58f7e11d9d98e46795db4449a00607d15ea98f2e67086cb1953f89cd3e5  live_heldout_cases_planted.jsonl

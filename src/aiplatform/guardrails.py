@@ -59,14 +59,27 @@ class GuardrailPolicy:
     rules: tuple[Rule, ...] = ()
     # Who has reviewed the crisis text, in words. Shown to operators, never to the guest.
     crisis_review: str = ""
+    # True for a task whose labels have no "danger" label (the live service task): the safety label is then one
+    # only the guardrails can give (a rule match or a fallback), never the model. Explicit, so a typo in
+    # ``safety_label`` cannot silently create a new label.
+    escalation_only: bool = False
 
     def __post_init__(self) -> None:
-        for name, label in (("safety_label", self.safety_label), ("fallback_label", self.fallback_label)):
-            if label not in self.labels:
-                raise ValueError(f"{self.alias}: {name} {label!r} is not one of the alias's labels")
+        if self.escalation_only:
+            if self.safety_label in self.labels:
+                raise ValueError(f"{self.alias}: an escalation-only safety_label must not be one of the model's labels")
+        elif self.safety_label not in self.labels:
+            raise ValueError(f"{self.alias}: safety_label {self.safety_label!r} is not one of the alias's labels")
+        if self.fallback_label not in self.output_labels:
+            raise ValueError(f"{self.alias}: fallback_label {self.fallback_label!r} is not one of the alias's labels")
         if not self.crisis_resources.strip():
             # Fail closed: an alias that can send a safety case to a person must have the text for the guest.
             raise ValueError(f"{self.alias}: a guardrail policy needs a crisis-resources text")
+
+    @property
+    def output_labels(self) -> tuple[str, ...]:
+        """Every label the app can receive: the model's labels, plus an escalation-only safety label."""
+        return (*self.labels, self.safety_label) if self.escalation_only else self.labels
 
 
 @dataclass(frozen=True)
@@ -162,5 +175,6 @@ def load_policies(path: Path) -> dict[str, GuardrailPolicy]:
             crisis_resources=templates[template],
             rules=RULE_SETS[str(rule_set)] if rule_set is not None else (),
             crisis_review=reviews[template],
+            escalation_only=bool(item.get("escalation_only", False)),
         )
     return policies

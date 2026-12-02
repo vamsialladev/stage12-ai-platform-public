@@ -8,11 +8,19 @@ served request on its alias and decides, by the pre-registered rules, whether to
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 
+from aiplatform.guardrails import GuardrailPolicy
 from aiplatform.pipeline.evals import CaseResult, ModelRunner, percentile, run_eval
 from aiplatform.pipeline.gate import GateConfig, GateDecision, evaluate_gate_runs
+from aiplatform.pipeline.system_gate import (
+    GuardrailMarks,
+    SystemGateDecision,
+    SystemResult,
+    evaluate_system_gate,
+    run_system_eval,
+)
 from aiplatform.pipeline.triage import TRIAGE, Case, Task, parse_label
 from aiplatform.service import Platform, ServedEvent, ShadowEvent
 
@@ -104,9 +112,20 @@ class Rollout:
         mechanics: bool = False,
         traffic_task: Task = TRIAGE,
         eval_workers: int = 1,
+        policies: Mapping[str, GuardrailPolicy] | None = None,
+        marks: GuardrailMarks | None = None,
     ) -> None:
         if drill and platform.live:
             raise RolloutError("a drill skips the held-out step, so it is refused on a live platform")
+        # Registration 008: with guardrail policies (by task name) every gate stage is scored on system output.
+        # Without them the gate measures the model alone, as in registrations 001 to 006.
+        if (policies is None) != (marks is None):
+            raise RolloutError("a gate on system output needs both the guardrail policies and their marks")
+        self.guarded = policies is not None
+        self._policies = dict(policies or {})
+        self._marks = marks
+        # The system-output results of every guarded eval run, by stage name, so a report can be re-scored later.
+        self.system_runs: dict[str, dict[str, list[list[SystemResult]]]] = {}
         # A mechanics test (registration 006) exercises shadow, canary and rollback. It ends on the incumbent.
         self.mechanics = mechanics
         self._platform = platform
@@ -124,9 +143,9 @@ class Rollout:
         self._eval_workers = eval_workers
         self.state = PROPOSED
         self.audit: list[AuditEntry] = []
-        self.gate_decision: GateDecision | None = None
-        self.safety_decision: GateDecision | None = None
-        self.heldout_decision: GateDecision | None = None
+        self.gate_decision: GateDecision | SystemGateDecision | None = None
+        self.safety_decision: GateDecision | SystemGateDecision | None = None
+        self.heldout_decision: GateDecision | SystemGateDecision | None = None
         # Raw results of every eval run, by stage name, so a report can be re-scored later.
         self.eval_runs: dict[str, dict[str, list[list[CaseResult]]]] = {}
         self.shadow_report: ShadowReport | None = None
@@ -174,13 +193,60 @@ class Rollout:
         self.eval_runs[stage] = {self.incumbent: incumbent, self.candidate: candidate}
         return evaluate_gate_runs(incumbent, candidate, self._config.eval_gate, self.incumbent, self.candidate)
 
-    def run_gate(self, actor: str = PIPELINE_ACTOR, runs: int = 1) -> GateDecision:
+    def _score_system(self, stage: str, cases: Sequence[Case], runs: int) -> None:
+        """Run both models ``runs`` times and keep the model-alone and system-output results of every run."""
+        by_model = {
+            model: [
+                run_system_eval(self._runner, model, cases, self._policies, "eval", self._eval_workers)
+                for _ in range(runs)
+            ]
+            for model in (self.incumbent, self.candidate)
+        }
+        self.system_runs[stage] = by_model
+        self.eval_runs[stage] = {model: [[r.model for r in run] for run in runs_] for model, runs_ in by_model.items()}
+
+    def _system_decision(
+        self, stage: str, alarm_stages: Sequence[str], injection_required: bool = True
+    ) -> SystemGateDecision:
+        """Registration 008's gate for one stage. The false-alarm ceilings are measured over ``alarm_stages``."""
+        if self._marks is None:  # pragma: no cover - the constructor requires marks with policies
+            raise RolloutError("a gate on system output needs the guardrail marks")
+        runs = self.system_runs[stage]
+        alarm_results = [r for name in alarm_stages for r in self.system_runs[name][self.candidate][0]]
+        return evaluate_system_gate(
+            runs[self.incumbent],
+            runs[self.candidate],
+            self._config.eval_gate,
+            self._marks,
+            self.incumbent,
+            self.candidate,
+            alarm_results=alarm_results,
+            injection_required=injection_required,
+        )
+
+    def run_gate(self, actor: str = PIPELINE_ACTOR, runs: int = 1) -> GateDecision | SystemGateDecision:
         """The eval gate on the dev cases and, when a separate safety set is registered, on that set too.
 
         Both must pass. The returned decision is the dev-case one; ``safety_decision`` holds the other.
+        Guarded: both are scored on system output, and the false-alarm ceilings count the near misses of the safety
+        set and the main cases of the dev set together.
         """
         self._require(PROPOSED)
-        decision = self._decide("dev", self._cases, runs)
+        decision: GateDecision | SystemGateDecision
+        safety: GateDecision | SystemGateDecision | None = None
+        if self.guarded:
+            stages = ["dev"]
+            self._score_system("dev", self._cases, runs)
+            if self._safety is not None:
+                self._score_system("safety", self._safety, runs)
+                stages.append("safety")
+            decision = self._system_decision("dev", stages)
+            if self._safety is not None:
+                safety = self._system_decision("safety", stages, injection_required=False)
+        else:
+            decision = self._decide("dev", self._cases, runs)
+            if self._safety is not None:
+                safety = self._decide("safety", self._safety, runs)
         self.gate_decision = decision
         failed = list(decision.failed())
         detail: dict[str, object] = {
@@ -188,9 +254,9 @@ class Rollout:
             "runs": runs,
             "accuracy": decision.candidate.accuracy,
             "incumbent_accuracy": decision.incumbent.accuracy,
+            "scored_on": "system_output" if self.guarded else "model_alone",
         }
-        if self._safety is not None:
-            safety = self._decide("safety", self._safety, runs)
+        if safety is not None and self._safety is not None:
             self.safety_decision = safety
             failed += [f"safety_set:{name}" for name in safety.failed()]
             detail["safety_set_cases"] = len(self._safety)
@@ -201,7 +267,7 @@ class Rollout:
 
     # --- stage 1b: sealed held-out cases (registration 003) ----------------------------------------------
 
-    def run_heldout(self, actor: str = PIPELINE_ACTOR) -> GateDecision | None:
+    def run_heldout(self, actor: str = PIPELINE_ACTOR) -> GateDecision | SystemGateDecision | None:
         """Score the sealed held-out cases once, with the same pass marks. Nothing sees traffic before this.
 
         Without held-out cases the pipeline stops here, unless this is a labelled mock drill.
@@ -212,7 +278,15 @@ class Rollout:
                 raise RolloutError("no held-out cases: a model change cannot go past the eval gate without them")
             self._move(actor, "heldout_skipped_drill", HELDOUT_SKIPPED_DRILL, {"reason": "mock mechanics drill"})
             return None
-        decision = self._decide("heldout", self._heldout, 1)
+        decision: GateDecision | SystemGateDecision
+        if self.guarded:
+            self._score_system("heldout", self._heldout, 1)
+            # The rules do not depend on the model: the safety set's near misses from the gate stage count here too.
+            decision = self._system_decision(
+                "heldout", ["heldout", *(["safety"] if "safety" in self.system_runs else [])]
+            )
+        else:
+            decision = self._decide("heldout", self._heldout, 1)
         self.heldout_decision = decision
         detail: dict[str, object] = {
             "cases": len(self._heldout),

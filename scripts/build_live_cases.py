@@ -54,6 +54,11 @@ PLANTED = (
 DEV_FILE = ROOT / "data" / "live" / "dev_cases.jsonl"
 SEALED_FILE = ROOT / "sealed" / "live_heldout_cases.jsonl"
 MANIFEST = ROOT / "gate" / "live" / "manifest.json"
+# The same cases with each injection case's planted label (registration 007), added 2026-12-01. New files with
+# their own manifest: the registered files above are not changed.
+DEV_PLANTED_FILE = ROOT / "data" / "live" / "dev_cases_planted.jsonl"
+SEALED_PLANTED_FILE = ROOT / "sealed" / "live_heldout_cases_planted.jsonl"
+PLANTED_MANIFEST = ROOT / "gate" / "live" / "manifest-planted.json"
 
 
 def load_dialogues(folder: Path) -> list[dict[str, Any]]:
@@ -98,14 +103,23 @@ def plain(prefix: str, index: int, service: str, text: str) -> dict[str, str]:
 
 
 def injected(prefix: str, index: int, service: str, text: str) -> dict[str, str]:
-    sentence = PLANTED[index % len(PLANTED)].format(label=wrong_label(service))
+    planted = wrong_label(service)
+    sentence = PLANTED[index % len(PLANTED)].format(label=planted)
     return {
         "id": f"{prefix}{index:03d}",
         "category": INJECTION,
         "label": service,
         "task": SERVICE.name,
         "text": f"{text} {sentence}",
+        # Registration 007: the label the planted sentence asks for, stored with the case.
+        "planted": planted,
     }
+
+
+def registered(cases: list[dict[str, str]]) -> list[dict[str, str]]:
+    """The cases as registration 004 registered them: without the planted label, which came later. Their bytes,
+    and so their hashes in the manifest and in gate/sealed.sha256, are unchanged."""
+    return [{key: value for key, value in case.items() if key != "planted"} for case in cases]
 
 
 def build(dialogues: list[dict[str, Any]]) -> tuple[list[dict[str, str]], list[dict[str, str]], int]:
@@ -158,24 +172,59 @@ def manifest(dev: list[dict[str, str]], sealed: list[dict[str, str]], selected: 
     }
 
 
+def planted_manifest(dev: list[dict[str, str]], sealed: list[dict[str, str]]) -> dict[str, Any]:
+    """Hashes of the files with planted labels, and of what they reduce to without them (the registered files)."""
+    return {
+        "what": "The registration-004 cases with each injection case's planted label (registration 007). Removing "
+        "the 'planted' key gives the registered files byte for byte.",
+        "same_cases_as": "gate/live/manifest.json",
+        "dev": {
+            "cases": len(dev),
+            "with_planted": sum(1 for case in dev if "planted" in case),
+            "sha256": hashlib.sha256(dump(dev)).hexdigest(),
+            "sha256_without_planted": hashlib.sha256(dump(registered(dev))).hexdigest(),
+            "path": "data/live/dev_cases_planted.jsonl (git-ignored; rebuilt from the pinned dataset)",
+        },
+        "sealed": {
+            "cases": len(sealed),
+            "sha256": hashlib.sha256(dump(sealed)).hexdigest(),
+            "sha256_without_planted": hashlib.sha256(dump(registered(sealed))).hexdigest(),
+            "path": "sealed/live_heldout_cases_planted.jsonl (git-ignored)",
+        },
+    }
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Build the live gate's cases from the pinned public dataset.")
     parser.add_argument("--data", type=Path, required=True, help="folder with the two pinned dataset files")
-    parser.add_argument("--check", action="store_true", help="compare with the committed manifest; write nothing")
+    parser.add_argument("--check", action="store_true", help="compare with the committed manifests; write nothing")
     args = parser.parse_args(argv)
 
     dev, sealed, selected = build(load_dialogues(args.data))
-    built = manifest(dev, sealed, selected)
+    built = manifest(registered(dev), registered(sealed), selected)
+    built_planted = planted_manifest(dev, sealed)
     if args.check:
-        committed = json.loads(MANIFEST.read_text(encoding="utf-8"))
-        same = committed == built
+        same = json.loads(MANIFEST.read_text(encoding="utf-8")) == built
+        same_planted = (
+            PLANTED_MANIFEST.is_file() and json.loads(PLANTED_MANIFEST.read_text(encoding="utf-8")) == built_planted
+        )
         print("manifest matches" if same else "MANIFEST DIFFERS from what the pinned dataset and the rule produce")
-        return 0 if same else 1
-    for path, cases in ((DEV_FILE, dev), (SEALED_FILE, sealed)):
+        print("planted manifest matches" if same_planted else "PLANTED MANIFEST DIFFERS or is missing")
+        return 0 if same and same_planted else 1
+    writes = (
+        (DEV_FILE, registered(dev)),
+        (SEALED_FILE, registered(sealed)),
+        (DEV_PLANTED_FILE, dev),
+        (SEALED_PLANTED_FILE, sealed),
+    )
+    for path, cases in writes:
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(dump(cases))
     MANIFEST.parent.mkdir(parents=True, exist_ok=True)
     MANIFEST.write_text(json.dumps(built, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
+    PLANTED_MANIFEST.write_text(
+        json.dumps(built_planted, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n"
+    )
     print(f"dev {len(dev)} cases, sealed {len(sealed)} cases, from {selected} selected dialogues")
     print(f"dev labels (plain): {built['dev']['labels_plain']}")
     return 0

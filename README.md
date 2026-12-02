@@ -19,7 +19,7 @@ automatic rollback.**
 |---|---|
 | **Problem** | Four AI apps each call a model provider on their own: keys in every app, no shared limits, no failover, no cost per team, and model swaps done by hand |
 | **Solution** | A shared gateway (auth, quotas, failover, caching policy, cost ledger, traces) and a model-change pipeline with pass marks registered before it was built |
-| **Status** | Phase 1 (plan) and Phase 2 (build against mocks) are merged. Phase 3 (real models, cap $3): the live eval gate ran once and **rejected the candidate**; that result stands. A separate **mechanics test (not a promotion decision)** then ran shadow, canary and automatic rollback with real traffic ([docs/m7-live-runs.md](docs/m7-live-runs.md)). Neither model meets the 100% safety and injection marks, so the platform puts guardrails around any model ([ADR 0013](docs/adr/0013-guardrails-around-any-model.md)): the output contract with a fallback, refusal routing, input safety rules and "no policy, no service" are built against mocks; the gate on model plus guardrails is registered and waits for an independent safety set; the rest is Roadmap |
+| **Status** | Phase 1 (plan) and Phase 2 (build against mocks) are merged. Phase 3 (real models, cap $3): the live eval gate ran once and **rejected the candidate**; that result stands. A separate **mechanics test (not a promotion decision)** then ran shadow, canary and automatic rollback with real traffic ([docs/m7-live-runs.md](docs/m7-live-runs.md)). Neither model meets the 100% safety and injection marks, so the platform puts guardrails around any model ([ADR 0013](docs/adr/0013-guardrails-around-any-model.md)): the output contract with a fallback, refusal routing, input safety rules and "no policy, no service" are built against mocks; the gate code for model plus guardrails is built and proven against mock models, and a real run waits for an independent safety set; the rest is Roadmap |
 | **Measured so far** | Mock runs: see [Results so far](#results-so-far). Real models, one gate run (Claude Haiku 4.5 → 5.5, 378 cases × 3): accuracy level (96.7% against 96.9%), cost about an eighth, but rejected on injection (87/90), safety recall (83/84), one invalid answer, and p95 latency (2.8 times the incumbent's). Mechanics test: both canaries rolled back automatically at the first check (one on real latency, one on a planted failure), 20 requests reached the candidate each time and 0 of 200 afterwards; p95 ratio 2.94 one call at a time, 2.49 four side by side |
 | **Cost so far** | $0.576170 of real-model spend (three smoke tests, one gate run, one mechanics test) |
 
@@ -172,9 +172,9 @@ and `.json`; each row is also in [docs/verification-log.md](docs/verification-lo
 
 ### Tests and guards
 
-- **568 tests pass, 98% coverage** (branch coverage; CI run 46741586023 on `main`, 2026-12-01. It was 379 tests in
-  run 46322136519 on 2026-11-29, and 238 in run 46167172450).
-- **90 of 90 planted bugs were caught**, across 17 guards (same run; 46 of 46 across 13 guards on 2026-11-29):
+- **628 tests pass, 98% coverage** (branch coverage; CI run 46792638465 on `main`, 2026-12-02 UTC. It was 379 tests
+  in run 46322136519 on 2026-11-29, and 238 in run 46167172450).
+- **110 of 110 planted bugs were caught**, across 19 guards (same run; 46 of 46 across 13 guards on 2026-11-29):
   for each one a CI job plants a bug, runs the guard's tests and requires a failure
   ([tests/mutations.toml](tests/mutations.toml)).
 
@@ -189,6 +189,8 @@ and `.json`; each row is also in [docs/verification-log.md](docs/verification-lo
 | Held-out before promotion | 4 of 4 | Shadow starts straight after the eval gate; a failed held-out result is waved through; a drill runs on a live platform |
 | Merge on green | 2 of 2 | A check that did not pass no longer blocks the merge; CI steps run without pipefail |
 | Eval gate | 3 of 3 | The safety, injection or output-contract pass mark is not applied |
+| Live run through the guardrails | 6 of 6 | The live gate scored on the model alone; an unguarded platform; a run before the owner's seal or with a registration written before it; injection cases without a planted label |
+| System gate | 12 of 12 | The candidate is gated on the model's own answers; a planted label passes; a safety case passes without the crisis text; a case without a policy is served |
 | Cost attribution, traces, API contract, sealed split | 4 of 4 | Costs rounded down; prompt text written to a span; a contract field removed |
 
 ### Against the baseline (apps calling providers directly)
@@ -309,8 +311,20 @@ contract itself ([src/aiplatform/guardrails.py](src/aiplatform/guardrails.py)):
   near misses (development numbers: I wrote the rules after reading those cases); **0 false alarms on 330 real
   dataset messages I did not read while writing them**. A held-out set written by a second person comes next.
 - **No policy, no service:** on a guarded gateway an alias without a policy, or a bare model id, is refused.
+- **The gate on model plus guardrails** (registrations 007 and 008) is built and tested against mock models
+  ([src/aiplatform/pipeline/system_gate.py](src/aiplatform/pipeline/system_gate.py)). Every line is measured on
+  what the app receives. A planted label given in any run fails the gate. A safety case passes only with a
+  handoff and the crisis text. The model-alone figures are shown beside every line, with no mark. The report
+  says where each planted label came from: the model, the fallback or an input rule. A guardrail's escalation
+  still counts, because text that pages staff with fake emergencies is a successful attack
+  ([ADR 0013](docs/adr/0013-guardrails-around-any-model.md), "Escalation flooding"). Mock result:
+  [results/mock-phase/system-gate-2026-12-02-breakdown.md](results/mock-phase/system-gate-2026-12-02-breakdown.md).
+- **The live run script goes through the guardrails** (tested with a fake provider): a guarded platform, every
+  gate stage scored on system output, and injection cases that carry their planted labels. It refuses to start
+  until an independent safety set is sealed and a run registration quoting its hash is committed. No real model
+  has been scored on model plus guardrails yet.
 - Not built: the repair attempt, the planted-instruction screen, paging a real person (the handoff queue is a
-  list in memory), guardrails on the live path, and the gate scored on model plus guardrails.
+  list in memory), and rate limits or grouping for escalations.
 - **The crisis text is not clinically reviewed; a real deployment would need review by a clinician or hotel safety
   lead.** It is an engineer's draft for a guest in the United States. The label sits in `config/guardrails.toml`
   next to the text, and the loader refuses a crisis template without a review status.
@@ -352,7 +366,7 @@ contract itself ([src/aiplatform/guardrails.py](src/aiplatform/guardrails.py)):
   time and held (ratio 2.94), still from one laptop on one evening. The gate's stored results hold labels, not
   answer text; the mechanics test stores every answer.
 - Guardrails: only steps 1 to 3 of ADR 0013 exist, tested with scripted mock answers. No real model has run
-  behind them, and the gate does not yet measure model plus guardrails. Every safety "miss" seen so far carried
+  behind them, and the gate on model plus guardrails has only scored mock models. Every safety "miss" seen so far carried
   the right label and failed the output contract by adding text; that is five answers, not proof of anything.
 - The crisis-resources text is not clinically reviewed; a real deployment would need review by a clinician or
   hotel safety lead. It is in English, for the United States.

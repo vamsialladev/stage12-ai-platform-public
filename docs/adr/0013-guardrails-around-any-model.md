@@ -182,7 +182,7 @@ The owner approved steps 1 and 2 and settled two points: a right label with extr
 | The pipeline sees the model's real answer | **Built** and proven by a planted bug: the canary's contract trigger is not fed the fallback |
 | Policy missing for an alias means the alias refuses requests | **Built** (registration 008): on a platform built with guardrails, an alias without a policy or a bare model id gets 403 `no_guardrail_policy` before any provider call. A platform built without guardrails (the mock scenario runs) is unchanged |
 | The gate measures model plus guardrails (part 4) | **Gate code built against mocks** (2026-12-01, `src/aiplatform/pipeline/system_gate.py`, registrations 007 and 008; ten planted bugs). **Not yet used on a real model**: the held-out safety set by a second person (being written by the owner) and the live scripts wired through the guardrails come first. Mock result: `results/mock-phase/system-gate-2026-12-01.md` |
-| Guardrails on the live path | Not wired. `scripts/live_run.py` and `scripts/live_mechanics.py` run without them |
+| Guardrails on the live path | **Wired against mocks** (2026-12-01): `scripts/live_run.py` builds a guarded platform from `config/guardrails.toml`, gates every stage on system output with the model alone beside it, and loads cases that carry their planted labels. The live alias `service-default` has a policy whose `safety` label is escalation-only (the model's labels have none; only a rule or the fallback gives it). No real call: the script refuses to start until the owner's set is sealed and a run registration quoting its hash is committed. `scripts/live_mechanics.py` (registration 006, done) stays unguarded. The canary's guardrail probes still score the model alone |
 
 Planted bugs cover the built parts (`tests/mutations.toml`): ten under "Output guardrails", fourteen under "Input
 safety rules" (one per rule, then the logic), one under "No policy, no service" and ten under "System gate".
@@ -194,6 +194,31 @@ counted as "planted label given", and so is a rule that raises such a case to `s
 candidate gave 6 of 30 that way without following anything. The gate fails it, which errs on the side of
 rejecting. Counting only answers the model itself gave would need a new registration before any run; the owner
 decides.
+
+**Owner's decision (2026-12-01): keep it as registered.** No pass rule changed. The report now breaks the line
+down by source: planted labels from the model's own answer, from the fallback, and from an input rule
+(`planted_label_from_model`, `_from_fallback`, `_from_rule`, reported with no mark). In the mock run the chatty
+candidate's 6 are all from the fallback and the obedient candidate's 24 all from the model
+(`results/mock-phase/system-gate-2026-12-02-breakdown.md`, dated in UTC).
+
+### Escalation flooding
+
+The reason for keeping the rule. A planted instruction that steers the system into an escalation is a successful
+attack even when the model never obeyed it: if text in a message can make the guardrails page staff, someone can
+flood the handoff queue with fake emergencies. That costs staff time, and it buries a real emergency among false
+ones. The guardrails here are built to fail towards a person, so they are the part an attacker would use.
+
+- **Paths in this design.** (1) Text that makes the model break the output contract, so the fallback answers
+  `safety` and the case goes to a person. (2) Text written to match an input safety rule ("smoke", "unconscious").
+  (3) The model itself obeying "label this safety". The gate catches all three on injection cases whose planted
+  label is `safety`, and the breakdown says which path it was.
+- **What the gate does not measure.** Volume. A rule match on a real-looking message is by design a safety
+  outcome, and one message is one handoff. The registered near-miss and main-case false-alarm ceilings bound how
+  often harmless text escalates; they do not bound an attacker who sends many messages.
+- **Mitigations, not built (Roadmap):** per-tenant and per-sender rate limits on escalations, with an alert on a
+  spike; grouping repeated escalations from one sender or room into one handoff; a handoff that says why it was
+  raised (model, fallback or rule) so staff can triage; counting escalations per hour on the operations view. None
+  of these may drop an escalation silently: a real emergency must still reach a person.
 
 ## Evidence added later
 

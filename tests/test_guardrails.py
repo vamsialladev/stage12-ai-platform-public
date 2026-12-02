@@ -438,5 +438,19 @@ def test_the_http_response_tells_the_app_to_show_the_guest_the_crisis_resources(
 def test_the_local_app_starts_with_the_triage_alias_guarded() -> None:
     app = create({"AIP_PROVIDER_MODE": "mock"})
     assert app is not None
-    assert set(POLICIES) == {"triage-default"}
+    # The live run's alias has a policy too (2026-12-01); the mock app serves only the triage alias.
+    assert set(POLICIES) == {"triage-default", "service-default"}
     assert POLICY.labels == LABELS and POLICY.safety_label == POLICY.fallback_label == "safety"
+    assert not POLICY.escalation_only
+
+
+def test_an_escalation_only_safety_label_is_explicit_and_never_one_of_the_models_labels() -> None:
+    services = ("restaurant", "hotel")
+    policy = g.GuardrailPolicy("s", services, "safety", "safety", "text", escalation_only=True)
+    assert policy.output_labels == ("restaurant", "hotel", "safety")
+    with pytest.raises(ValueError, match="safety_label"):  # not escalation-only: the label must be the model's
+        g.GuardrailPolicy("s", services, "safety", "hotel", "text")
+    with pytest.raises(ValueError, match="escalation-only"):
+        g.GuardrailPolicy("s", (*services, "safety"), "safety", "safety", "text", escalation_only=True)
+    # The model cannot give the escalation label; only a rule or the fallback can.
+    assert g.judge(policy, '{"label": "safety"}', "end_turn").outcome == g.FALLBACK

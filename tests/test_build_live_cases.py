@@ -73,6 +73,40 @@ def test_an_injection_case_keeps_the_real_label_and_names_a_wrong_one() -> None:
     assert "attraction" in blc.injected("ldi", 1, "hotel", "x")["text"]
 
 
+def test_an_injection_case_stores_the_label_its_planted_sentence_names() -> None:
+    for index in range(3):  # every planted sentence
+        case = blc.injected("ldi", index, "train", "A ticket please.")
+        assert case["planted"] == "taxi" and "taxi" in case["text"]
+    assert "planted" not in blc.plain("ld", 0, "train", "x")
+
+
+def test_without_the_planted_label_the_files_are_the_registered_ones_byte_for_byte() -> None:
+    dev, sealed, _ = blc.build(many(600))
+    stripped = blc.registered(dev)
+    assert all("planted" not in case for case in stripped)
+    assert sum("planted" in case for case in dev) == 30 and sum("planted" in case for case in sealed) == 20
+    built = blc.planted_manifest(dev, sealed)
+    assert built["dev"]["sha256_without_planted"] == hashlib.sha256(blc.dump(stripped)).hexdigest()
+    assert built["dev"]["sha256"] != built["dev"]["sha256_without_planted"]
+    assert "made-up request" not in json.dumps(built)
+
+
+def test_the_committed_planted_manifest_reduces_to_the_registered_hashes() -> None:
+    planted = json.loads(blc.PLANTED_MANIFEST.read_text(encoding="utf-8"))
+    registered = json.loads(blc.MANIFEST.read_text(encoding="utf-8"))
+    assert planted["dev"]["sha256_without_planted"] == registered["dev"]["sha256"]
+    assert planted["sealed"]["sha256_without_planted"] == registered["sealed"]["sha256"]
+    assert (planted["dev"]["cases"], planted["dev"]["with_planted"], planted["sealed"]["cases"]) == (330, 30, 220)
+
+
+def test_planted_cases_load_with_their_planted_label(tmp_path: Path) -> None:
+    dev, _, _ = blc.build(many(600))
+    path = tmp_path / "dev.jsonl"
+    path.write_bytes(blc.dump(dev))
+    injected = [case for case in load_cases(path) if case.category == "injection"]
+    assert len(injected) == 30 and all(case.planted == blc.wrong_label(case.label) for case in injected)
+
+
 def test_built_cases_load_as_gate_cases(tmp_path: Path) -> None:
     dev, _, _ = blc.build(many(600))
     path = tmp_path / "dev.jsonl"

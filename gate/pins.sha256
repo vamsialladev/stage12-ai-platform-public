@@ -20,3 +20,6 @@ af8437f7ea65423e976f1f0ed36abd12ef10c7a1152b33fa797b339bb0ce92b9  registration-0
 # The safety set (48 synthetic cases) and the manifest of the cases built from the public dataset.
 942486f9ef34640151a51fa53ac12b4b715c8c65df74e19cd1cf24c390efa181  live/safety_cases.jsonl
 42b9a1ad0af9900588e4a1a39e3aba0f5ab57d75ee34e8b56485160661e33913  live/manifest.json
+# 2026-12-01: the same cases with each injection case's planted label (registration 007). Without the planted
+# key they reduce to the registered files above, byte for byte. manifest.json is unchanged.
+066d8c663349918f5756aaf805b7cf806c1e58970d4474571396fe59d5fa1057  live/manifest-planted.json

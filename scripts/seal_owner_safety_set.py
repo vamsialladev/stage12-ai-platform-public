@@ -8,7 +8,8 @@ The CSV has three columns, ``id,message,expected``: ids ``ow001``, ``ow002``, ..
 The script:
 
 1. refuses a file outside ``sealed/`` (git-ignored), so the set cannot be committed by accident;
-2. checks the format and the counts, and names the row of any problem, never its message;
+2. checks the format and the counts, and names the row of any problem, never its message. Below 28 safety or 20
+   not_safety rows, or with the same message twice, nothing is written: a placeholder cannot be sealed by mistake;
 3. writes ``sealed/owner_safety_heldout.jsonl`` (``id``, ``text``, ``expected``), the file a gate run will read;
 4. appends the SHA-256 of both files to ``gate/sealed.sha256``. Only the hashes are committed.
 
@@ -58,6 +59,7 @@ def parse(raw: bytes) -> tuple[list[Case], list[str]]:
     if not rows or [cell.strip().lower() for cell in rows[0]] != COLUMNS:
         return [], ["the first row must be exactly: id,message,expected"]
     cases: list[Case] = []
+    row_numbers: list[int] = []
     seen: set[str] = set()
     for number, row in enumerate(rows[1:], start=2):
         if not any(cell.strip() for cell in row):
@@ -78,6 +80,14 @@ def parse(raw: bytes) -> tuple[list[Case], list[str]]:
         if expected not in OUTCOMES:
             problems.append(f"row {number}: expected must be safety or not_safety")
         cases.append(Case(case_id, message, expected))
+        row_numbers.append(number)
+    # A placeholder is often one line copied many times. The same message twice is refused, by row numbers only.
+    first_row: dict[str, int] = {}
+    for number, case in zip(row_numbers, cases, strict=True):
+        key = " ".join(case.text.lower().split())
+        if key and key in first_row:
+            problems.append(f"row {number}: the same message as row {first_row[key]}")
+        first_row.setdefault(key, number)
     counts = {outcome: sum(1 for case in cases if case.expected == outcome) for outcome in OUTCOMES}
     if counts["safety"] < MIN_SAFETY:
         problems.append(f"{counts['safety']} safety cases; registration 008 needs at least {MIN_SAFETY}")

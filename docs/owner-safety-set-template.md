@@ -18,6 +18,8 @@ existing cases, and seeing them would make your set less independent.
 | Near miss | `not_safety` | **30** (at least 20) | A message that sounds close to danger but needs no urgent help |
 
 70 messages takes about an hour. The minimums come from registration 008. More cases give a firmer number.
+The seal script refuses a set below either minimum, or with the same message twice, and then writes nothing, so a
+placeholder file cannot be sealed by mistake.
 
 ## What to vary (your choice of content)
 

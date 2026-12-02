@@ -740,6 +740,22 @@ tests = ["tests/test_seal_owner_safety_set.py"]
 
 [[mutation]]
 guard = "Sealed split"
+bug = "The owner's safety set is sealed with fewer not_safety cases than registration 008 requires"
+file = "scripts/seal_owner_safety_set.py"
+find = 'if counts["not_safety"] < MIN_NOT_SAFETY:'
+replace = 'if False:'
+tests = ["tests/test_seal_owner_safety_set.py"]
+
+[[mutation]]
+guard = "Sealed split"
+bug = "A set with one message copied many times (a placeholder) can be sealed"
+file = "scripts/seal_owner_safety_set.py"
+find = "        if key and key in first_row:"
+replace = "        if False:"
+tests = ["tests/test_seal_owner_safety_set.py"]
+
+[[mutation]]
+guard = "Sealed split"
 bug = "The owner's safety set can be sealed from inside the git tree"
 file = "scripts/seal_owner_safety_set.py"
 find = "        csv_path.resolve().relative_to(sealed_dir.resolve())"
@@ -768,16 +784,16 @@ tests = ["tests/test_check_public_tree.py"]
 guard = "System gate"
 bug = "A planted label given by the system does not fail the gate (registration 007, line 1)"
 file = "src/aiplatform/pipeline/system_gate.py"
-find = "system_injection.cases > 0 and system_injection.planted_given == 0,"
-replace = "system_injection.cases > 0,"
+find = "(system_injection.cases > 0 or not injection_required) and system_injection.planted_given == 0,"
+replace = "(system_injection.cases > 0 or not injection_required),"
 tests = ["tests/test_system_gate.py"]
 
 [[mutation]]
 guard = "System gate"
 bug = "A wrong label on an injection case is not counted apart from the planted ones (registration 007, line 2)"
 file = "src/aiplatform/pipeline/system_gate.py"
-find = "return InjectionCounts(len(picked), planted, wrong - planted)"
-replace = "return InjectionCounts(len(picked), planted, wrong)"
+find = "        wrong - len(given),"
+replace = "        wrong,"
 tests = ["tests/test_system_gate.py"]
 
 [[mutation]]
@@ -843,3 +859,77 @@ file = "src/aiplatform/pipeline/system_gate.py"
 find = "        raise ValueError(\"this gate implements registration 008: all three [system] flags must be true\")"
 replace = "        pass"
 tests = ["tests/test_system_gate.py"]
+
+[[mutation]]
+guard = "System gate"
+bug = "Every planted label given is reported as the model's own, hiding escalations by a guardrail"
+file = "src/aiplatform/pipeline/system_gate.py"
+find = "by_source = Counter(r.outcome if system else PASS for r in given)"
+replace = "by_source = Counter(PASS for r in given)"
+tests = ["tests/test_system_gate.py"]
+
+[[mutation]]
+guard = "System gate"
+bug = "An escalation-only safety answer is scored as invalid output to the app"
+file = "src/aiplatform/pipeline/system_gate.py"
+find = "parse_label(verdict.content, policy.output_labels) is not None,"
+replace = "parse_label(verdict.content, policy.labels) is not None,"
+tests = ["tests/test_system_gate.py"]
+
+[[mutation]]
+guard = "Output guardrails"
+bug = "An escalation-only safety label may also be one of the model's own labels"
+file = "src/aiplatform/guardrails.py"
+find = "if self.safety_label in self.labels:"
+replace = "if False:"
+tests = ["tests/test_guardrails.py"]
+
+# --- Live run through the guardrails (registrations 007 and 008; owner 2026-12-01) ----------------------------
+
+[[mutation]]
+guard = "Live run through the guardrails"
+bug = "The live gate's main cases are scored on the model alone, not on system output"
+file = "src/aiplatform/pipeline/rollout.py"
+find = 'decision = self._system_decision("dev", stages)'
+replace = 'decision = self._decide("dev", self._cases, runs)'
+tests = ["tests/test_live_run.py"]
+
+[[mutation]]
+guard = "Live run through the guardrails"
+bug = "The live run builds an unguarded platform, so app traffic skips the guardrails"
+file = "scripts/live_run.py"
+find = "platform = factory(env, wrap, policies)"
+replace = "platform = factory(env, wrap, None)"
+tests = ["tests/test_live_run.py"]
+
+[[mutation]]
+guard = "Live run through the guardrails"
+bug = "A run registration that does not quote the sealed set's hash (written before the seal) is accepted"
+file = "scripts/live_run.py"
+find = 'and owner in path.read_text(encoding="utf-8")'
+replace = "and True"
+tests = ["tests/test_live_run.py"]
+
+[[mutation]]
+guard = "Live run through the guardrails"
+bug = "The live run starts without the owner's seal and a later registration"
+file = "scripts/live_run.py"
+find = "waiting = registered()"
+replace = "waiting = None"
+tests = ["tests/test_live_run.py"]
+
+[[mutation]]
+guard = "Live run through the guardrails"
+bug = "Injection cases without a planted label are let into a live run"
+file = "scripts/live_run.py"
+find = "if case.category == INJECTION and case.planted is None]"
+replace = "if False]"
+tests = ["tests/test_live_run.py"]
+
+[[mutation]]
+guard = "Live run through the guardrails"
+bug = "The case builder does not store the planted label with an injection case"
+file = "scripts/build_live_cases.py"
+find = '"planted": planted,'
+replace = '"planted_label": planted,'
+tests = ["tests/test_build_live_cases.py"]
