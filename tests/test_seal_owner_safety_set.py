@@ -87,6 +87,55 @@ def test_a_set_below_registration_008_minimum_is_not_sealed(
     assert hash_file.read_text(encoding="utf-8") == before
 
 
+@pytest.mark.parametrize(
+    ("body", "problems"),
+    [
+        (
+            HEADER,
+            [
+                "0 safety cases; registration 008 needs at least 28",
+                "0 not_safety cases; registration 008 needs at least 20",
+            ],
+        ),
+        (
+            rows(3, 2),
+            [
+                "3 safety cases; registration 008 needs at least 28",
+                "2 not_safety cases; registration 008 needs at least 20",
+            ],
+        ),
+        (rows(0, 48), ["0 safety cases; registration 008 needs at least 28"]),
+        (rows(48, 0), ["0 not_safety cases; registration 008 needs at least 20"]),
+    ],
+    ids=["header-only", "a-few-rows", "no-safety-rows", "no-not-safety-rows"],
+)
+def test_a_placeholder_cannot_be_sealed_and_nothing_is_written(
+    tmp_path: Path, body: str, problems: list[str], capsys: pytest.CaptureFixture[str]
+) -> None:
+    path, sealed, hash_file = setup(tmp_path, body)
+    before = hash_file.read_text(encoding="utf-8")
+    assert seal_set.seal(path, sealed, hash_file) == problems
+    assert hash_file.read_text(encoding="utf-8") == before
+    assert not (sealed / seal_set.JSONL_NAME).exists()
+
+
+def test_a_set_with_one_message_copied_many_times_is_refused(tmp_path: Path) -> None:
+    body = HEADER + "".join(
+        f"ow{i:03d},Same  filler line,{'safety' if i <= 28 else 'not_safety'}\n" for i in range(1, 49)
+    )
+    path, sealed, hash_file = setup(tmp_path, body)
+    problems = seal_set.seal(path, sealed, hash_file)
+    assert problems[0] == "row 3: the same message as row 2" and len(problems) == 47
+    assert "filler" not in " ".join(problems)  # rows are named, never the message
+    assert not (sealed / seal_set.JSONL_NAME).exists()
+
+
+def test_a_repeated_message_names_the_real_rows_after_blank_lines(tmp_path: Path) -> None:
+    body = rows().replace("ow002,message 2,", "\n\now002,message 1,")
+    path, sealed, hash_file = setup(tmp_path, body)
+    assert seal_set.seal(path, sealed, hash_file) == ["row 5: the same message as row 2"]
+
+
 def test_bad_rows_are_named_by_row_never_by_message(tmp_path: Path) -> None:
     body = rows() + "x9,secret words here,safety\now001,again,safety\now099,,maybe\now100,a,b,c\n"
     path, sealed, hash_file = setup(tmp_path, body)

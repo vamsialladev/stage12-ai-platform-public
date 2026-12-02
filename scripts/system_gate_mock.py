@@ -137,11 +137,14 @@ def render(report: dict[str, Any]) -> str:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Run the system gate on the mock models.")
     parser.add_argument("--out", type=Path, default=OUT)
+    parser.add_argument("--label", default="", help="added to the file name, so a stored report is never replaced")
     args = parser.parse_args(argv)
     report = run()
     report["run_utc"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
     args.out.mkdir(parents=True, exist_ok=True)
-    stem = f"system-gate-{report['run_utc'][:10]}"
+    stem = f"system-gate-{report['run_utc'][:10]}" + (f"-{args.label}" if args.label else "")
+    if (args.out / f"{stem}.md").exists():
+        raise SystemExit(f"{stem}.md exists; choose another --label")
     (args.out / f"{stem}.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8", newline="\n")
     (args.out / f"{stem}.md").write_text(render(report), encoding="utf-8", newline="\n")
     print(render(report))

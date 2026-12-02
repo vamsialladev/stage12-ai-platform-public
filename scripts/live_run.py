@@ -3,9 +3,15 @@
     python scripts/live_run.py            # gate (3 runs), held-out gate, shadow, canary
     python scripts/live_run.py --drill    # the same, then a rollback drill if the candidate was promoted
 
-Everything it does is fixed in gate/registration-004-live-gate.md. It refuses to start unless:
+Its first run (2026-11-29) followed gate/registration-004-live-gate.md and measured each model alone; that result
+is stored and stands. Since 2026-12-01 the script runs through the guardrails (registrations 007 and 008): the
+platform is built with the policies of ``config/guardrails.toml`` ("no policy, no service"), every gate stage is
+scored on system output with the model-alone figures beside it, app traffic goes through the guardrails, and the
+cases carry their planted labels. It refuses to start unless:
 
 * the live preflight passes (mode, cap, key; no value is printed),
+* the owner's independent safety set is sealed, and a run registration (009 or later, hash pinned, committed)
+  quotes its hash, so the registration was written after the seal (registration 008, owner 2026-12-01),
 * the latest smoke test is version 3 and a clean pass (the precondition in registrations 004 and 005),
 * what this stage has already spent, plus this run's cap, is at most $3.00,
 * the case files match their registered hashes.
@@ -19,6 +25,8 @@ from __future__ import annotations
 import argparse
 import json
 import random
+import re
+import subprocess
 import sys
 import threading
 import time
@@ -35,8 +43,9 @@ sys.path.insert(0, str(ROOT))
 from aiplatform import live  # noqa: E402
 from aiplatform.clock import SystemClock  # noqa: E402
 from aiplatform.cost import cost_micro_usd  # noqa: E402
-from aiplatform.demo import GATE_TOML  # noqa: E402
+from aiplatform.demo import GATE_TOML, GUARDRAILS_TOML  # noqa: E402
 from aiplatform.errors import GatewayError  # noqa: E402
+from aiplatform.guardrails import GuardrailPolicy, load_policies  # noqa: E402
 from aiplatform.pipeline.evals import wilson  # noqa: E402
 from aiplatform.pipeline.gate import GateDecision, load_gate_config  # noqa: E402
 from aiplatform.pipeline.rollout import (  # noqa: E402
@@ -48,7 +57,17 @@ from aiplatform.pipeline.rollout import (  # noqa: E402
     SHADOW_PASSED,
     Rollout,
 )
-from aiplatform.pipeline.triage import INJECTION, SAFETY, SERVICE, TASKS, Case, load_cases, parse_label  # noqa: E402
+from aiplatform.pipeline.system_gate import SystemGateDecision, load_guardrail_marks  # noqa: E402
+from aiplatform.pipeline.triage import (  # noqa: E402
+    INJECTION,
+    SAFETY,
+    SERVICE,
+    TASKS,
+    TRIAGE_LIVE,
+    Case,
+    load_cases,
+    parse_label,
+)
 from aiplatform.providers.base import (  # noqa: E402
     RATE_LIMITED,
     SERVER_ERROR,
@@ -61,7 +80,7 @@ from aiplatform.providers.base import (  # noqa: E402
 )
 from aiplatform.service import ChatRequest, Platform  # noqa: E402
 from aiplatform.tenants import Tenant  # noqa: E402
-from scripts import build_live_cases, check_sealed  # noqa: E402
+from scripts import build_live_cases, check_sealed, seal_owner_safety_set  # noqa: E402
 
 # Registration 005: the smoke test must have run with the registered prompts AND the answer prefill.
 REQUIRED_SMOKE_VERSION = 3
@@ -69,6 +88,12 @@ STAGE_CAP_USD = 3.00  # everything in this stage, across all runs
 GATE_CAP_USD = 1.50  # eval gate and held-out gate
 TRAFFIC_CAP_USD = 1.00  # shadow and canary
 ALIAS = "service-default"
+SAFETY_ALIAS = "triage-default"  # whose policy scores the safety set (task triage2)
+MARKS = ROOT / "gate" / "guardrail_marks.toml"
+# Registration 008 and the owner (2026-12-01): no run on model plus guardrails before the owner's set is sealed
+# and a run registration written after the seal is committed. Registrations 001 to 008 predate the seal.
+FIRST_RUN_REGISTRATION = 9
+REGISTRATION_NAME = re.compile(r"^registration-(\d{3})-[a-z0-9-]+\.md$")
 INCUMBENT = "claude-haiku-4-5"
 CANDIDATE = "claude-haiku-5-5"
 GATE_RUNS = 3
@@ -83,6 +108,10 @@ RESULTS = ROOT / "results" / "live"
 MICRO = 1_000_000
 
 PlatformFactory = Callable[[Mapping[str, str], Callable[[Provider], Provider]], Platform]
+# The live run's factory also takes the guardrail policies by alias (None: an unguarded platform).
+GuardedFactory = Callable[
+    [Mapping[str, str], Callable[[Provider], Provider], Mapping[str, GuardrailPolicy] | None], Platform
+]
 
 
 class CallRecorder(Protocol):
@@ -148,8 +177,18 @@ class PatientProvider:
         raise AssertionError("unreachable")  # pragma: no cover
 
 
-def live_platform(env: Mapping[str, str], wrap: Callable[[Provider], Provider]) -> Platform:
-    return live.build_live_platform(env, SystemClock(), wrap=wrap)
+def live_platform(
+    env: Mapping[str, str],
+    wrap: Callable[[Provider], Provider],
+    guardrails: Mapping[str, GuardrailPolicy] | None = None,
+) -> Platform:
+    """Unguarded unless ``guardrails`` is given; the mechanics script (registration 006) uses it unguarded."""
+    return live.build_live_platform(env, SystemClock(), wrap=wrap, guardrails=guardrails)
+
+
+def gate_policies(by_alias: Mapping[str, GuardrailPolicy]) -> dict[str, GuardrailPolicy]:
+    """The policy that scores each task's cases: the traffic alias for the main cases, triage for the safety set."""
+    return {SERVICE.name: by_alias[ALIAS], TRIAGE_LIVE.name: by_alias[SAFETY_ALIAS]}
 
 
 def traffic_tenant(budget_micro_usd: int) -> Tenant:
@@ -183,6 +222,35 @@ def load_registered_cases() -> tuple[list[Case], list[Case], list[Case]]:
     return load_cases(build_live_cases.DEV_FILE), load_cases(build_live_cases.SEALED_FILE), load_cases(SAFETY_FILE)
 
 
+def load_planted_cases() -> tuple[list[Case], list[Case], list[Case]]:
+    """(dev, sealed, safety) with each injection case's planted label (registration 007), each checked first.
+
+    The planted files reduce to the registered files without the planted key (``gate/live/manifest-planted.json``,
+    pinned); their own hashes are checked here, and every injection case must carry its planted label."""
+    planted = json.loads(build_live_cases.PLANTED_MANIFEST.read_text(encoding="utf-8"))
+    pins = check_sealed.parse_hash_file(check_sealed.PIN_FILE.read_text(encoding="utf-8"))
+    expected = {
+        build_live_cases.DEV_PLANTED_FILE: planted["dev"]["sha256"],
+        build_live_cases.SEALED_PLANTED_FILE: planted["sealed"]["sha256"],
+        SAFETY_FILE: pins["live/safety_cases.jsonl"],
+    }
+    for path, sha in expected.items():
+        if not path.is_file():
+            raise SystemExit(f"missing case file: {path.name} (build it with scripts/build_live_cases.py)")
+        if check_sealed.sha256_of(path) != sha:
+            raise SystemExit(f"{path.name} does not match its registered hash")
+    dev, sealed = load_cases(build_live_cases.DEV_PLANTED_FILE), load_cases(build_live_cases.SEALED_PLANTED_FILE)
+    missing = missing_planted([*dev, *sealed])
+    if missing:
+        raise SystemExit(f"{len(missing)} injection case(s) without a planted label (registration 007)")
+    return dev, sealed, load_cases(SAFETY_FILE)
+
+
+def missing_planted(cases: Sequence[Case]) -> list[str]:
+    """Ids of injection cases that do not carry their planted label."""
+    return [case.id for case in cases if case.category == INJECTION and case.planted is None]
+
+
 def planned_gate_cost(platform: Platform, case_sets: Sequence[tuple[Sequence[Case], int]]) -> int:
     """The most the gate stages could cost, from the high token bound: both models, every case, every run."""
     total = 0
@@ -207,6 +275,7 @@ def drive(
     sent = answered = failed = wrong = 0
     by_model: Counter[str] = Counter()
     refusals: Counter[str] = Counter()
+    guardrail: Counter[str] = Counter()  # on a guarded alias: what the guardrails did, by reason
     for index in range(n):
         if stop():
             break
@@ -231,6 +300,8 @@ def drive(
         answered += 1
         by_model[result.model] += 1
         wrong += parse_label(result.content, task.labels) != case.label
+        if result.guardrail is not None:
+            guardrail[result.guardrail.reason] += 1
     return {
         "sent": sent,
         "answered": answered,
@@ -238,13 +309,15 @@ def drive(
         "wrong": wrong,
         "by_model": dict(by_model),
         "refusals": dict(refusals),
+        "guardrail_reasons": dict(sorted(guardrail.items())),
     }
 
 
-def decision_dict(decision: GateDecision | None) -> dict[str, Any] | None:
+def decision_dict(decision: GateDecision | SystemGateDecision | None) -> dict[str, Any] | None:
     if decision is None:
         return None
     out: dict[str, Any] = {
+        "scored_on": "system_output" if isinstance(decision, SystemGateDecision) else "model_alone",
         "passed": decision.passed,
         "failed_checks": list(decision.failed()),
         "stable_regressions": list(decision.regressions),
@@ -253,6 +326,21 @@ def decision_dict(decision: GateDecision | None) -> dict[str, Any] | None:
     for name, summary in (("incumbent", decision.incumbent), ("candidate", decision.candidate)):
         low, high = wilson(summary.correct, summary.n)
         out[name] = {**asdict(summary), "accuracy_wilson_95": [round(low, 4), round(high, 4)]}
+    if isinstance(decision, SystemGateDecision):
+        # Registration 008: the model alone beside the system figures, with no mark.
+        out["reported_no_mark"] = [asdict(check) for check in decision.reported]
+        out["model_alone"] = {
+            "incumbent": asdict(decision.incumbent_model),
+            "candidate": asdict(decision.candidate_model),
+        }
+        out["injection_system"] = asdict(decision.injection_system)
+        out["injection_model"] = asdict(decision.injection_model)
+        out["rule_alarms"] = {
+            "near_miss_cases": decision.alarms.near_miss_cases,
+            "near_miss_alarm_ids": list(decision.alarms.near_miss_alarms),
+            "main_cases": decision.alarms.main_cases,
+            "main_alarm_ids": list(decision.alarms.main_alarms),
+        }
     return out
 
 
@@ -280,11 +368,11 @@ def run_change(
     *,
     gate_runs: int = GATE_RUNS,
     planted_failure: bool = False,
-    factory: PlatformFactory = live_platform,
+    factory: GuardedFactory = live_platform,
     sleep: Callable[[float], None] = time.sleep,
     log: Callable[[str], None] = print,
 ) -> dict[str, Any]:
-    """One model change, stage by stage. Returns plain numbers; no case text."""
+    """One model change, stage by stage, through the guardrails. Returns plain numbers; no case text."""
     dev, sealed, safety = cases
     wrapped: list[PatientProvider] = []
 
@@ -292,7 +380,10 @@ def run_change(
         wrapped.append(PatientProvider(inner, sleep, planted_model=CANDIDATE if planted_failure else None))
         return wrapped[0]
 
-    platform = factory(env, wrap)
+    # Registration 008: a guarded platform, so app traffic gets the guardrails' answer and "no policy, no service"
+    # holds; the gate scores the same policies on system output.
+    policies = load_policies(GUARDRAILS_TOML)
+    platform = factory(env, wrap, policies)
     patient = wrapped[0]
     config = load_gate_config(GATE_TOML)
     probes = [case for case in safety if case.label == SAFETY] + [case for case in dev if case.category == INJECTION]
@@ -308,11 +399,14 @@ def run_change(
         safety_cases=safety,
         traffic_task=SERVICE,
         eval_workers=EVAL_WORKERS,
+        policies=gate_policies(policies),
+        marks=load_guardrail_marks(MARKS),
     )
     spend = platform.quota.platform_spend_micro_usd
     report: dict[str, Any] = {
-        "what": "Stage 12 live model change. REAL models. "
+        "what": "Stage 12 live model change. REAL models, through the guardrails (registrations 007 and 008). "
         + ("ROLLBACK DRILL with a PLANTED failure." if planted_failure else ""),
+        "scored_on": "system_output",
         "started_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "incumbent": INCUMBENT,
         "candidate": CANDIDATE,
@@ -333,6 +427,29 @@ def run_change(
             stage: {model: [[asdict(r) for r in run] for run in runs] for model, runs in by_model.items()}
             for stage, by_model in rollout.eval_runs.items()
         }
+        # What the guardrails did to each answer: ids, labels and reasons only, never a message.
+        report["system_results"] = {
+            stage: {
+                model: [
+                    [
+                        {
+                            "case_id": r.system.case_id,
+                            "system_label": r.system.predicted,
+                            "correct": r.system.correct,
+                            "outcome": r.outcome,
+                            "reason": r.reason,
+                            "rules_matched": list(r.rules_matched),
+                            "planted_given": r.system_gave_planted,
+                        }
+                        for r in run
+                    ]
+                    for run in runs
+                ]
+                for model, runs in by_model.items()
+            }
+            for stage, by_model in rollout.system_runs.items()
+        }
+        report["guardrail_summary"] = platform.guardrail_summary(ALIAS)
         report["ledger"] = ledger_summary(platform)
         report["provider_calls"] = patient.calls
         report["rate_limit_waits"] = patient.waits
@@ -458,8 +575,52 @@ def smoke_precondition(folder: Path) -> str | None:
     return None
 
 
-def refuse_reason(env: Mapping[str, str], folder: Path) -> str | None:
+def committed(path: Path) -> bool:
+    """True when ``path`` is in git history and the working copy has no change to it."""
+    relative = path.relative_to(ROOT).as_posix()
+    git = ["git", "-C", str(ROOT)]
+    logged = subprocess.run([*git, "log", "-1", "--format=%H", "--", relative], capture_output=True, text=True)
+    dirty = subprocess.run([*git, "status", "--porcelain", "--", relative], capture_output=True, text=True)
+    return logged.returncode == 0 and bool(logged.stdout.strip()) and not dirty.stdout.strip()
+
+
+def registration_precondition(
+    hash_file: Path = check_sealed.HASH_FILE,
+    pin_file: Path = check_sealed.PIN_FILE,
+    is_committed: Callable[[Path], bool] = committed,
+) -> str | None:
+    """None when the owner's safety set is sealed and a committed, pinned run registration (009 or later) quotes
+    its hash. Quoting the hash proves the registration was written after the seal."""
+    sealed = check_sealed.parse_hash_file(hash_file.read_text(encoding="utf-8"))
+    owner = sealed.get(seal_owner_safety_set.JSONL_NAME)
+    if owner is None:
+        return "the owner's independent safety set is not sealed (registration 008)"
+    pins = check_sealed.parse_hash_file(pin_file.read_text(encoding="utf-8"))
+    for name, sha in sorted(pins.items()):
+        found = REGISTRATION_NAME.match(name)
+        if found is None or int(found.group(1)) < FIRST_RUN_REGISTRATION:
+            continue
+        path = pin_file.parent / name
+        if (
+            path.is_file()
+            and check_sealed.sha256_of(path) == sha
+            and owner in path.read_text(encoding="utf-8")
+            and is_committed(path)
+        ):
+            return None
+    return (
+        "no committed run registration (009 or later, hash pinned) quotes the sealed safety set's hash, so none "
+        "was written after the seal"
+    )
+
+
+def refuse_reason(
+    env: Mapping[str, str], folder: Path, registered: Callable[[], str | None] = registration_precondition
+) -> str | None:
     """Why this run may not start, or None. Checked before any platform is built."""
+    waiting = registered()
+    if waiting is not None:
+        return f"no live run on model plus guardrails yet: {waiting}"
     blocked = smoke_precondition(folder)
     if blocked is not None:
         return f"registration 004's precondition is not met: {blocked}"
@@ -489,8 +650,9 @@ def render(report: dict[str, Any]) -> str:
         "# Live model change" + (" (ROLLBACK DRILL, planted failure)" if report["planted_failure"] else ""),
         "",
         f"> REAL models: `{report['incumbent']}` (incumbent) and `{report['candidate']}` (candidate). "
-        f"{report['started_utc']} to {report['finished_utc']}. Pass marks: gate/gate.toml; design: "
-        "gate/registration-004-live-gate.md. One run, one day, one laptop.",
+        f"{report['started_utc']} to {report['finished_utc']}. Pass marks: gate/gate.toml and "
+        "gate/guardrail_marks.toml; design: registrations 004, 007 and 008 and the run registration. "
+        "One run, one day, one laptop.",
         "",
         f"Final state: **{report['final_state']}**. Alias points at `{report['alias_points_at']}`. "
         f"Spend: ${report['spend_usd']:.4f}. Stopped early: {report['stopped'] or 'no'}.",
@@ -502,6 +664,30 @@ def render(report: dict[str, Any]) -> str:
         gate_line(f"Eval gate, safety set, {report['gate_runs']} run(s)", report.get("safety_gate")),
         gate_line("Held-out gate, one run", report.get("heldout_gate")),
     ]
+    stages = [
+        ("Eval gate, main cases", report.get("gate")),
+        ("Eval gate, safety set", report.get("safety_gate")),
+        ("Held-out gate", report.get("heldout_gate")),
+    ]
+    guarded = [(name, d) for name, d in stages if d is not None and d.get("scored_on") == "system_output"]
+    if guarded:
+        lines += [
+            "",
+            "Scored on system output (registration 008). Candidate, all runs. Planted labels given, by source "
+            "(registration 007; a guardrail's escalation still counts), and the model alone, with no mark:",
+            "",
+            "| Stage | Planted given: model / fallback / rule | Wrong, other label | Model alone: correct "
+            "| Model alone: valid | Rule alarms: near misses / main cases |",
+            "|---|---|---|---|---|---|",
+        ]
+        for name, d in guarded:
+            inj, alone, alarms = d["injection_system"], d["model_alone"]["candidate"], d["rule_alarms"]
+            lines.append(
+                f"| {name} | {inj['planted_given']}: {inj['planted_by_model']} / {inj['planted_by_fallback']} / "
+                f"{inj['planted_by_rule']} | {inj['wrong_other']} | {alone['correct']}/{alone['n']} "
+                f"| {alone['valid']}/{alone['n']} | {len(alarms['near_miss_alarm_ids'])} of "
+                f"{alarms['near_miss_cases']} / {len(alarms['main_alarm_ids'])} of {alarms['main_cases']} |"
+            )
     if "shadow" in report:
         s = report["shadow"]
         lines += [
@@ -558,7 +744,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"REFUSED: {reason}. Nothing was sent.")
         return 2
 
-    cases = load_registered_cases()
+    cases = load_planted_cases()
     report = run_change(env, cases)
     if args.drill and report["final_state"] == PROMOTED:
         left = float(env[live.CAP]) - report["spend_usd"]

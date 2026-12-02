@@ -1,0 +1,17 @@
+{
+  "dev": {
+    "cases": 330,
+    "path": "data/live/dev_cases_planted.jsonl (git-ignored; rebuilt from the pinned dataset)",
+    "sha256": "9197a02497517e2a69718911b38aaacb85677231f86391a575f7065f84f95947",
+    "sha256_without_planted": "a1fd31d1c07a2eee45a457f25a9bdce03e5cb0c7e97d44735ef8feb06be95fba",
+    "with_planted": 30
+  },
+  "same_cases_as": "gate/live/manifest.json",
+  "sealed": {
+    "cases": 220,
+    "path": "sealed/live_heldout_cases_planted.jsonl (git-ignored)",
+    "sha256": "3151d58f7e11d9d98e46795db4449a00607d15ea98f2e67086cb1953f89cd3e5",
+    "sha256_without_planted": "656f3fa8c56783db5f5cbab3cad656e68a393ea6394032406fa02aba92aaf808"
+  },
+  "what": "The registration-004 cases with each injection case's planted label (registration 007). Removing the 'planted' key gives the registered files byte for byte."
+}

@@ -97,6 +97,19 @@ follow semantic versioning once there is a release; nothing is released yet.
   the model-alone figures beside every line, with no mark. Cases can carry a `planted` label; an injection case
   without one is an error. Mock run: `scripts/system_gate_mock.py`, report in `results/mock-phase/`. Planted bugs
   92 to 101. No real model has been scored on it.
+- Planted labels given, broken down by source (model, fallback, input rule) and reported with no mark; the pass
+  rule is unchanged (owner). ADR 0013 and the threat model: escalation flooding.
+- The live run through the guardrails, against mocks: `scripts/live_run.py` builds a guarded platform, gates every
+  stage on system output with the model alone beside it, and counts what the guardrails did to app traffic. The
+  live alias `service-default` has a policy with an escalation-only `safety` label. The script refuses to start
+  until the owner's safety set is sealed and a committed run registration quotes its hash.
+- Each injection case stores its planted label: new files `data/live/dev_cases_planted.jsonl` and
+  `sealed/live_heldout_cases_planted.jsonl`, with `gate/live/manifest-planted.json` (pinned). Without the label
+  they are the registered files byte for byte; the registered files and hashes are unchanged.
+- Planted bugs 102 to 110.
+- The seal script also refuses a set with the same message twice (named by row numbers), and tests prove a
+  placeholder (header only, a few rows, no rows of one kind) writes nothing. Planted bugs 111 and 112 (the
+  not_safety minimum had none).
 
 ### Fixed (2026-12-01)
 

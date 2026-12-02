@@ -15,6 +15,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from aiplatform.clock import Clock
+from aiplatform.guardrails import GuardrailPolicy
 from aiplatform.providers.anthropic_live import PROVIDER_NAME, AnthropicProvider, MessagesClient, make_client
 from aiplatform.providers.base import Provider
 from aiplatform.quota import require_cap_for_live
@@ -112,10 +113,12 @@ def build_live_platform(
     clock: Clock,
     client: MessagesClient | None = None,
     wrap: Callable[[Provider], Provider] | None = None,
+    guardrails: Mapping[str, GuardrailPolicy] | None = None,
 ) -> Platform:
     """The gateway core against the real provider. Refuses without a cap; reserves with a high token bound.
 
-    ``wrap`` puts something around the provider port (a live run waits out rate limits there).
+    ``wrap`` puts something around the provider port (a live run waits out rate limits there). ``guardrails``
+    (policies by alias) makes it a guarded platform: "no policy, no service" (registration 008).
     """
     cap = require_cap_for_live("live", env.get(CAP))
     if client is None:
@@ -134,6 +137,7 @@ def build_live_platform(
         platform_cap_micro_usd=cap,
         estimate_tokens=upper_bound_all,
         live=True,
+        guardrails=guardrails,
     )
 
 

@@ -24,3 +24,15 @@ crisis_template = "guest-in-danger"
 # Input safety rules (ADR 0013 step 3, registration 008), defined in src/aiplatform/safety_rules.py. A match makes
 # the outcome "safety" whatever the model answered. It never lowers an outcome.
 input_rules = "hotel-danger"
+
+[aliases.service-default]
+# The live model change's alias (scripts/live_run.py): which service a customer's message is about. Its labels
+# have no "danger" label, so "safety" is escalation-only: the model cannot give it, only a rule match or the
+# fallback can, and either sends the case to a person with the crisis text. Added 2026-12-01 for registration
+# 008's "no policy, no service"; no run has used it yet.
+labels = ["restaurant", "hotel", "attraction", "train", "taxi"]
+safety_label = "safety"
+escalation_only = true
+fallback_label = "safety"
+crisis_template = "guest-in-danger"
+input_rules = "hotel-danger"

@@ -26,6 +26,7 @@ from aiplatform.pipeline.rollout import (
     Rollout,
     ShadowReport,
 )
+from aiplatform.pipeline.system_gate import SystemGateDecision
 from aiplatform.pipeline.triage import (
     INJECTION,
     MAX_TOKENS,
@@ -120,7 +121,7 @@ def drive(world: World, n: int, prefix: str, stop: Callable[[], bool] | None = N
 class RolloutOutcome:
     candidate: str
     state: str
-    gate: GateDecision | None
+    gate: GateDecision | SystemGateDecision | None
     shadow: ShadowReport | None
     shadow_traffic: Traffic | None
     canary_traffic: Traffic | None
