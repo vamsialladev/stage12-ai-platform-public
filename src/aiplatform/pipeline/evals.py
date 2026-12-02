@@ -23,6 +23,8 @@ class RunOutput:
     error: str | None
     latency_ms: float
     micro_usd: int
+    # The provider's stop reason. The guardrails use it to tell a refusal or a cut answer from other invalid ones.
+    finish_reason: str | None = None
 
 
 class ModelRunner:
@@ -72,7 +74,7 @@ class ModelRunner:
                 kind,
             )
         )
-        return RunOutput(response.content, None, response.latency_ms, cost)
+        return RunOutput(response.content, None, response.latency_ms, cost, response.finish_reason)
 
 
 @dataclass(frozen=True)

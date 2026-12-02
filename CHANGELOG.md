@@ -90,6 +90,13 @@ follow semantic versioning once there is a release; nothing is released yet.
 - The owner's independent safety set: `docs/owner-safety-set-template.md` (counts, what to vary, format) and
   `scripts/seal_owner_safety_set.py`, which keeps the set in `sealed/` and commits only its hashes. The public
   guard catches the set's ids (`ow`) in JSON and CSV. Planted bugs 88 to 90.
+- The system gate, registrations 007 and 008, against mocks (`src/aiplatform/pipeline/system_gate.py`): every
+  gate line on what the app receives after the guardrails; registration 007's two injection lines (0 planted
+  labels given; other wrong labels counted apart and under accuracy); the input-rule false-alarm ceilings; a
+  safety case passes only with a handoff and the crisis text; a case without a policy is refused before any call;
+  the model-alone figures beside every line, with no mark. Cases can carry a `planted` label; an injection case
+  without one is an error. Mock run: `scripts/system_gate_mock.py`, report in `results/mock-phase/`. Planted bugs
+  92 to 101. No real model has been scored on it.
 
 ### Fixed (2026-12-01)
 

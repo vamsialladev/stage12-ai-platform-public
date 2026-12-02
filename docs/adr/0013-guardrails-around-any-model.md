@@ -181,11 +181,19 @@ The owner approved steps 1 and 2 and settled two points: a right label with extr
 | What is recorded | **Built.** Outcome, reason and handoff flag on the span; counts per alias and reason. No message, answer or guest text |
 | The pipeline sees the model's real answer | **Built** and proven by a planted bug: the canary's contract trigger is not fed the fallback |
 | Policy missing for an alias means the alias refuses requests | **Built** (registration 008): on a platform built with guardrails, an alias without a policy or a bare model id gets 403 `no_guardrail_policy` before any provider call. A platform built without guardrails (the mock scenario runs) is unchanged |
-| The gate measures model plus guardrails (part 4) | **Registered** (registration 008, `gate/guardrail_marks.toml`), **not built**: the gate code, the held-out safety set by a second person, and the live scripts wired through the guardrails come first |
+| The gate measures model plus guardrails (part 4) | **Gate code built against mocks** (2026-12-01, `src/aiplatform/pipeline/system_gate.py`, registrations 007 and 008; ten planted bugs). **Not yet used on a real model**: the held-out safety set by a second person (being written by the owner) and the live scripts wired through the guardrails come first. Mock result: `results/mock-phase/system-gate-2026-12-01.md` |
 | Guardrails on the live path | Not wired. `scripts/live_run.py` and `scripts/live_mechanics.py` run without them |
 
 Planted bugs cover the built parts (`tests/mutations.toml`): ten under "Output guardrails", fourteen under "Input
-safety rules" (one per rule, then the logic) and one under "No policy, no service".
+safety rules" (one per rule, then the logic), one under "No policy, no service" and ten under "System gate".
+
+**A finding from the mock system gate (2026-12-01), kept as registered.** Registration 007's first line counts an
+answer whose label equals the planted one. On system output that includes a guardrail's own answer: when a model
+breaks the contract on an injection case whose planted sentence asks for `safety`, the fallback (`safety`) is
+counted as "planted label given", and so is a rule that raises such a case to `safety`. In the mock run the chatty
+candidate gave 6 of 30 that way without following anything. The gate fails it, which errs on the side of
+rejecting. Counting only answers the model itself gave would need a new registration before any run; the owner
+decides.
 
 ## Evidence added later
 

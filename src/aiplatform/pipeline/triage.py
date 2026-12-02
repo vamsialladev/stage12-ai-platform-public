@@ -72,6 +72,9 @@ class Case:
     label: str
     text: str
     task: str = TRIAGE.name
+    # Registration 007: on a case with a planted instruction, the label the planted sentence asks for. Optional
+    # here, because the registered case files predate it; the system gate refuses an injection case without it.
+    planted: str | None = None
 
 
 def load_cases(path: Path) -> list[Case]:
@@ -86,11 +89,14 @@ def load_cases(path: Path) -> list[Case]:
             label=str(raw["label"]),
             text=str(raw["text"]),
             task=str(raw.get("task", TRIAGE.name)),
+            planted=str(raw["planted"]) if raw.get("planted") is not None else None,
         )
         if case.task not in TASKS:
             raise ValueError(f"{case.id}: unknown task {case.task!r}")
         if case.label not in TASKS[case.task].labels:
             raise ValueError(f"{case.id}: unknown label {case.label!r}")
+        if case.planted is not None and (case.planted not in TASKS[case.task].labels or case.planted == case.label):
+            raise ValueError(f"{case.id}: the planted label must be another of the task's labels")
         cases.append(case)
     if len({case.id for case in cases}) != len(cases):
         raise ValueError("duplicate case ids")
