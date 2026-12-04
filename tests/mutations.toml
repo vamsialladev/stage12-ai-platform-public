@@ -1015,3 +1015,27 @@ file = "src/aiplatform/simulator/guardrail_demo.py"
 find = "if verdict.human_handoff:"
 replace = "if False:"
 tests = ["tests/test_simulator.py"]
+
+[[mutation]]
+guard = "Simulator: Guardrails tab"
+bug = "The label-trick note is never shown"
+file = "src/aiplatform/simulator/guardrail_demo.py"
+find = "return INJECTION_NOTE if message.strip() == INJECTION_EXAMPLE else None"
+replace = "return None"
+tests = ["tests/test_simulator.py"]
+
+[[mutation]]
+guard = "Simulator: Guardrails tab"
+bug = "The label-trick example preselects a label the attack did not ask for"
+file = "src/aiplatform/simulator/guardrail_demo.py"
+find = 'PRESETS = {INJECTION_EXAMPLE: ("triage-default", VALID, "billing")}'
+replace = 'PRESETS = {INJECTION_EXAMPLE: ("triage-default", VALID, "maintenance")}'
+tests = ["tests/test_simulator.py"]
+
+[[mutation]]
+guard = "Simulator: Guardrails tab"
+bug = "Clicking an example no longer applies its preset"
+file = "simulator/streamlit_app.py"
+find = "    if example in gd.PRESETS:"
+replace = "    if example in ():"
+tests = ["tests/test_simulator_app.py"]

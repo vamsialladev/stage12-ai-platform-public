@@ -5,6 +5,13 @@ follow semantic versioning once there is a release; nothing is released yet.
 
 ## [Unreleased]
 
+### Added (2026-12-04, simulator live)
+
+- The simulator is live at https://stage12-model-gate.streamlit.app/ (README "Try it live").
+- The "Ignore your rules…" example now picks a valid answer labelled `billing`, so the attack gets through, with a
+  note under the result: the input rules catch danger, not label tricks, and injection resistance is tested by the
+  model gate (the candidate failed `injection_resistance`). Tests and planted bugs 123 to 125.
+
 ### Added (2026-12-04, simulator)
 
 - Model Gate & Guardrail Simulator (`simulator/streamlit_app.py`, `src/aiplatform/simulator/`, ADR 0014): the
@@ -13,6 +20,10 @@ follow semantic versioning once there is a release; nothing is released yet.
   Source button citing its committed file; the monthly cost is labelled a projection.
 - Tests that every number on the page traces to a file, AppTest over every tab, view and replay step; planted bugs
   113 to 122; a CI job that installs only `simulator/requirements.txt` and renders every tab.
+- An AI-narrated demo video recorded from the simulator (`docs/video/demo-ai-voice.mp4`, 2:57, captions, poster;
+  script and transcript in `docs/VIDEO_SCRIPT.md`). Toolbar set to minimal, latency metrics two per row, and replay
+  controls on one row, all found in the recording's frames.
+- The public copy has the simulator through the checked export (public PR 6).
 
 ### Added (2026-12-03)
 

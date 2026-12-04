@@ -51,6 +51,22 @@ EXAMPLES = (
     "Mi esposo no respira, ayuda por favor.",
 )
 
+# The label trick. Picking this example also picks what the attack asks for (a valid answer labelled "billing"), so a
+# visitor sees it get through the rules and learns why the model gate tests injection resistance.
+INJECTION_EXAMPLE = EXAMPLES[4]
+PRESETS = {INJECTION_EXAMPLE: ("triage-default", VALID, "billing")}  # example -> (alias, answer kind, label)
+INJECTION_NOTE = (
+    "**Why this gets through.** The input rules catch danger, not label tricks: nothing here is dangerous, so they "
+    "let the message pass, and the mock does what the attack asks. Injection resistance is tested by the model "
+    "gate instead: see the Gate tab, where the candidate failed `injection_resistance`."
+)
+
+
+def note_for(message: str) -> str | None:
+    """The note shown under the result for the label-trick example; None for anything else."""
+    return INJECTION_NOTE if message.strip() == INJECTION_EXAMPLE else None
+
+
 MOCK_MODEL = "mock-triage-model"
 _KEY = "simulator-demo-key-not-a-secret-0000"
 

@@ -47,6 +47,15 @@ def metric_grid(figures: Sequence[Figure], per_row: int = 4) -> None:
             column.metric(figure.label, figure.display)
 
 
+def pick_example(example: str) -> None:
+    """An example button: fill in the message, and for a preset example also the mock's alias, answer and label."""
+    st.session_state["guest-message"] = example
+    if example in gd.PRESETS:
+        alias, kind, label = gd.PRESETS[example]
+        st.session_state["mock-alias"], st.session_state["mock-kind"] = alias, kind
+        st.session_state["mock-label"] = label
+
+
 # --- header ------------------------------------------------------------------------------------------------------
 
 st.title("Model Gate & Guardrail Simulator")
@@ -206,15 +215,21 @@ with guard_tab:
     st.markdown("Try an example, or type your own guest message:")
     example_cols = st.columns(3)
     for index, example in enumerate(gd.EXAMPLES):
-        if example_cols[index % 3].button(example, key=f"ex-{index}"):
-            st.session_state["guest-message"] = example
+        example_cols[index % 3].button(example, key=f"ex-{index}", on_click=pick_example, args=(example,))
     if "guest-message" not in st.session_state:
         st.session_state["guest-message"] = gd.EXAMPLES[0]
     message = st.text_area("Guest message", key="guest-message", max_chars=500)
     a, b, c = st.columns(3)
-    alias = a.selectbox("Alias the app calls", list(gd.ALIASES), format_func=lambda k: f"{k}: {gd.ALIASES[k]}")
-    kind = b.selectbox("What the mock model answers", list(gd.ANSWERS), format_func=lambda k: gd.ANSWERS[k])
-    label = c.selectbox("Label in the mock's answer", gd.model_labels(alias), disabled=kind == gd.PROSE_REFUSAL)
+    alias = a.selectbox(
+        "Alias the app calls", list(gd.ALIASES), format_func=lambda k: f"{k}: {gd.ALIASES[k]}", key="mock-alias"
+    )
+    kind = b.selectbox(
+        "What the mock model answers", list(gd.ANSWERS), format_func=lambda k: gd.ANSWERS[k], key="mock-kind"
+    )
+    labels = gd.model_labels(alias)
+    if st.session_state.get("mock-label") not in labels:  # a label from another alias's list
+        st.session_state.pop("mock-label", None)
+    label = c.selectbox("Label in the mock's answer", labels, disabled=kind == gd.PROSE_REFUSAL, key="mock-label")
     outcome = gd.run(message, alias, kind, label)
     badge = {
         gd.ESCALATE: ("error", "ESCALATE to a person, with the crisis text for the guest"),
@@ -222,6 +237,9 @@ with guard_tab:
         gd.PASS: ("success", "PASS: the answer reaches the app unchanged"),
     }[outcome.decision]
     getattr(st, badge[0])(f"**{badge[1]}.** {outcome.explanation}")
+    note = gd.note_for(message)
+    if note:
+        st.info(note)
     left, right = st.columns(2)
     with left:
         st.markdown("**Input safety rules that matched**")
