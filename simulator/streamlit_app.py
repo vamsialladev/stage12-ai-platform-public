@@ -14,6 +14,12 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT / "src") not in sys.path:
     sys.path.insert(0, str(ROOT / "src"))
+if str(ROOT / "simulator") not in sys.path:
+    sys.path.insert(0, str(ROOT / "simulator"))
+
+import codeguard  # noqa: E402
+
+codeguard.refresh(ROOT / "src")  # after an in-place update, never mix old and new aiplatform modules
 
 import streamlit as st  # noqa: E402
 
