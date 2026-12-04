@@ -5,6 +5,25 @@ follow semantic versioning once there is a release; nothing is released yet.
 
 ## [Unreleased]
 
+### Added (2026-12-04, simulator)
+
+- Model Gate & Guardrail Simulator (`simulator/streamlit_app.py`, `src/aiplatform/simulator/`, ADR 0014): the
+  stored live gate line by line for either model, the mechanics run replayed step by step from its stored calls,
+  and a rules demo (real rules, policies and gateway; mock model). No model calls, no keys. Every number has a
+  Source button citing its committed file; the monthly cost is labelled a projection.
+- Tests that every number on the page traces to a file, AppTest over every tab, view and replay step; planted bugs
+  113 to 122; a CI job that installs only `simulator/requirements.txt` and renders every tab.
+
+### Added (2026-12-03)
+
+- Verification log row 91: Lighthouse for the site's Home and Projects pages measured in GitHub Actions (mobile,
+  median of 5), not on the laptop. Both 100; no fix needed.
+
+### Added (2026-12-02, case study)
+
+- The case study is published at https://vamsialla.com/projects/ai-platform.html and linked from the README.
+  Its What's next marks the independent safety set and the live gate on model plus guardrails as pending.
+
 ### Added (2026-11-28)
 
 - Phase 1 plan, merged before any gateway code: plan, 12 ADRs, SLOs, STRIDE threat model with OWASP LLM Top 10

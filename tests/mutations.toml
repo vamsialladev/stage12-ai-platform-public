@@ -933,3 +933,85 @@ file = "scripts/build_live_cases.py"
 find = '"planted": planted,'
 replace = '"planted_label": planted,'
 tests = ["tests/test_build_live_cases.py"]
+
+# --- Model Gate & Guardrail Simulator (planted bugs 113 to 122) --------------------------------------------------
+
+[[mutation]]
+guard = "Simulator: numbers trace to files"
+bug = "A figure's source is never read: every figure 'resolves' to the number it shows"
+file = "src/aiplatform/simulator/sources.py"
+find = "return resolve(self.path, self.key)"
+replace = "return self.value"
+tests = ["tests/test_simulator.py"]
+
+[[mutation]]
+guard = "Simulator: numbers trace to files"
+bug = "The page shows a raw value instead of the traced figure"
+file = "simulator/streamlit_app.py"
+find = 'row[1].markdown(line.value.display if line.value is not None else "—")'
+replace = 'row[1].markdown(f"{line.value.value:.4f}" if line.value is not None else "—")'
+tests = ["tests/test_simulator_app.py"]
+
+[[mutation]]
+guard = "Simulator: numbers trace to files"
+bug = "The rollout replay's numbers have no Source button"
+file = "simulator/streamlit_app.py"
+find = 'source_button(frame.figures, f"frame-{rollout}-{step}")'
+replace = "pass"
+tests = ["tests/test_simulator_app.py"]
+
+[[mutation]]
+guard = "Simulator: Gate tab"
+bug = "Every candidate line shows PASS, whatever the gate stored"
+file = "src/aiplatform/simulator/gate_view.py"
+find = 'passed = bool(s.resolve(s.GATE_RUN, (stage, "checks", index, "passed")))'
+replace = "passed = True"
+tests = ["tests/test_simulator.py"]
+
+[[mutation]]
+guard = "Simulator: Gate tab"
+bug = "The incumbent fails a mark it meets exactly (990 of 990 valid answers against 100%)"
+file = "src/aiplatform/simulator/gate_view.py"
+find = "passed = float(value.value) >= float(mark.value)"
+replace = "passed = float(value.value) > float(mark.value)"
+tests = ["tests/test_simulator.py"]
+
+[[mutation]]
+guard = "Simulator: Rollout tab"
+bug = "The replay never checks the error rate, so the planted failure would roll back for latency"
+file = "src/aiplatform/simulator/replay.py"
+find = 'if arms.candidate_error_rate - arms.incumbent_error_rate > float(canary["max_error_rate_increase"]):'
+replace = "if False:"
+tests = ["tests/test_simulator.py"]
+
+[[mutation]]
+guard = "Simulator: Rollout tab"
+bug = "The replay's first canary check comes one request late"
+file = "src/aiplatform/simulator/replay.py"
+find = "return candidate_seen >= first and (candidate_seen - first) % every == 0"
+replace = "return candidate_seen > first and (candidate_seen - first) % every == 0"
+tests = ["tests/test_simulator.py"]
+
+[[mutation]]
+guard = "Simulator: Rollout tab"
+bug = "Shadow agreement counts disagreements"
+file = "src/aiplatform/simulator/replay.py"
+find = 'if label is not None and label == parse_label(incumbent["answer"], SERVICE_LABELS):'
+replace = 'if label is not None and label != parse_label(incumbent["answer"], SERVICE_LABELS):'
+tests = ["tests/test_simulator.py"]
+
+[[mutation]]
+guard = "Simulator: Guardrails tab"
+bug = "The demo's gateway is built without guardrails, so 'no policy, no service' never refuses"
+file = "src/aiplatform/simulator/guardrail_demo.py"
+find = "guardrails=policies(),"
+replace = "guardrails=None,"
+tests = ["tests/test_simulator.py"]
+
+[[mutation]]
+guard = "Simulator: Guardrails tab"
+bug = "The demo never shows an escalation"
+file = "src/aiplatform/simulator/guardrail_demo.py"
+find = "if verdict.human_handoff:"
+replace = "if False:"
+tests = ["tests/test_simulator.py"]

@@ -1,0 +1,18 @@
+# Streamlit settings for the simulator (simulator/streamlit_app.py). No secrets here; the app needs none.
+
+[browser]
+gatherUsageStats = false
+
+[server]
+runOnSave = false
+
+[client]
+# No developer menu or Deploy button for visitors.
+toolbarMode = "minimal"
+
+[theme]
+base = "light"
+primaryColor = "#1E4636"
+backgroundColor = "#F7F4EE"
+secondaryBackgroundColor = "#FFFFFF"
+textColor = "#1C1F1D"

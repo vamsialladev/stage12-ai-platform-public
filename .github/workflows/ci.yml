@@ -202,6 +202,29 @@ jobs:
       - if: always()
         run: docker rm -f gateway || true
 
+  simulator:
+    name: Simulator (deploy requirements only)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Install only what Streamlit Community Cloud installs
+        run: pip install -r simulator/requirements.txt
+      - name: Every tab renders without an error (Streamlit AppTest)
+        run: python scripts/simulator_smoke.py
+      - name: The server starts and serves the page
+        run: |
+          streamlit run simulator/streamlit_app.py --server.headless true --server.port 8501 > streamlit.log 2>&1 &
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:8501/_stcore/health; then echo; break; fi
+            sleep 1
+          done
+          curl -fsS -o /dev/null -w 'GET / %{http_code}\n' http://127.0.0.1:8501/
+          cat streamlit.log
+
   links:
     name: Link check
     runs-on: ubuntu-latest
