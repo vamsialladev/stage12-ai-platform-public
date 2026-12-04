@@ -1,0 +1,72 @@
+........................................................................ [ 10%]
+........................................................................ [ 20%]
+........................................................................ [ 30%]
+........................................................................ [ 41%]
+........................................................................ [ 51%]
+........................................................................ [ 61%]
+........................................................................ [ 72%]
+........................................................................ [ 82%]
+....................................................................F... [ 92%]
+.................................................                        [100%]
+================================== FAILURES ===================================
+__________ test_gate_tab_every_line_is_traced[incumbent-safety_gate] __________
+
+stage = 'safety_gate', role = 'incumbent'
+
+    @pytest.mark.parametrize("stage", list(gv.STAGES))
+    @pytest.mark.parametrize("role", list(gv.ROLES))
+    def test_gate_tab_every_line_is_traced(stage: str, role: str) -> None:
+>       at = fresh()
+             ^^^^^^^
+
+tests\test_simulator_app.py:104: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_simulator_app.py:90: in fresh
+    return AppTest.from_file(APP, default_timeout=60).run()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\projects\project1\stage12-ai-platform\.venv\Lib\site-packages\streamlit\testing\v1\app_test.py:845: in run
+    return self._tree.run(timeout=timeout)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\projects\project1\stage12-ai-platform\.venv\Lib\site-packages\streamlit\testing\v1\element_tree.py:4396: in run
+    result = self._runner._run(
+C:\projects\project1\stage12-ai-platform\.venv\Lib\site-packages\streamlit\testing\v1\app_test.py:725: in _run
+    self._tree = script_runner.run(
+C:\projects\project1\stage12-ai-platform\.venv\Lib\site-packages\streamlit\testing\v1\local_script_runner.py:236: in run
+    require_widgets_deltas(self, timeout)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+runner = LocalScriptRunner(forward_msg_queue=<streamlit.runtime.forward_msg_queue.ForwardMsgQueue object at 0x00000258019CCBF0>...2-424f-8cb0-dcd0ab9c7aa2', fragment_ids=())}, {'client_state': page_script_hash: "f92c25143da3d136722d73f9a12dca2a"
+}])
+timeout = 60
+
+    def require_widgets_deltas(runner: LocalScriptRunner, timeout: float = 3) -> None:
+        """Wait for the given ScriptRunner to emit a completion event. If the timeout
+        is reached, the runner will be shutdown and an error will be thrown.
+        """
+    
+        t0 = time.time()
+        while time.time() - t0 < timeout:
+            time.sleep(0.001)
+            if runner.script_stopped():
+                return
+    
+        # If we get here, the runner hasn't yet completed before our
+        # timeout. Create an error string for debugging.
+        err_string = f"AppTest script run timed out after {timeout}(s)"
+    
+        # Shutdown the runner before throwing an error, so that the script
+        # doesn't hang forever.
+        runner.request_stop()
+        runner.join()
+    
+>       raise RuntimeError(err_string)
+E       RuntimeError: AppTest script run timed out after 60(s)
+
+C:\projects\project1\stage12-ai-platform\.venv\Lib\site-packages\streamlit\testing\v1\local_script_runner.py:315: RuntimeError
+---------------------------- Captured stderr call -----------------------------
+2026-12-04 13:37:21.895 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call ------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:542 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+=========================== short test summary info ===========================
+FAILED tests/test_simulator_app.py::test_gate_tab_every_line_is_traced[incumbent-safety_gate]
+1 failed, 696 passed in 430.61s (0:07:10)

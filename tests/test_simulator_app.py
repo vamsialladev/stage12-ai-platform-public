@@ -3,6 +3,7 @@ a source, and every number sits next to a Source button that cites it."""
 
 from __future__ import annotations
 
+import os
 import re
 from collections.abc import Iterator
 from typing import Any
@@ -11,6 +12,7 @@ import pytest
 
 pytest.importorskip("streamlit")
 
+from simulator import codeguard
 from streamlit.testing.v1 import AppTest
 
 from aiplatform.simulator import gate_view as gv
@@ -19,6 +21,9 @@ from aiplatform.simulator import replay as rp
 from aiplatform.simulator.sources import ROOT
 
 APP = str(ROOT / "simulator" / "streamlit_app.py")
+# The page's code guard drops aiplatform modules on its first check in a process that already loaded them. In this
+# test process the code has not changed since import, so mark it as seen: the tests keep the modules they imported.
+os.environ[codeguard.STAMP_KEY] = codeguard.code_stamp(ROOT / "src")
 NUMBER = re.compile(r"(?<![\w.])\d[\d,]*(?:\.\d+)?%?")
 CODE_SPAN = re.compile(r"`[^`]*`")
 LINK_TARGET = re.compile(r"\]\([^)]*\)")

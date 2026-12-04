@@ -1039,3 +1039,19 @@ file = "simulator/streamlit_app.py"
 find = "    if example in gd.PRESETS:"
 replace = "    if example in ():"
 tests = ["tests/test_simulator_app.py"]
+
+[[mutation]]
+guard = "Simulator: code guard"
+bug = "The code guard never drops old modules, so an in-place update mixes old and new code (the live fault)"
+file = "simulator/codeguard.py"
+find = "    if previous == stamp:"
+replace = "    if True:"
+tests = ["tests/test_codeguard.py"]
+
+[[mutation]]
+guard = "Simulator: code guard"
+bug = "The page imports aiplatform before running the code guard"
+file = "simulator/streamlit_app.py"
+find = 'codeguard.refresh(ROOT / "src")  # after an in-place update, never mix old and new aiplatform modules'
+replace = "pass"
+tests = ["tests/test_codeguard.py"]

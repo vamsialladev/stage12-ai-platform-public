@@ -1,0 +1,5 @@
+2 new planted bugs (of 127)
+[126] killed   Simulator: code guard: The code guard never drops old modules, so an in-place update mixes old and new code (the live fault)
+      first failure: FAILED tests/test_codeguard.py::test_first_check_drops_modules_loaded_before_the_guard_existed
+[127] killed   Simulator: code guard: The page imports aiplatform before running the code guard
+      first failure: FAILED tests/test_codeguard.py::test_the_page_runs_the_guard_before_importing_aiplatform

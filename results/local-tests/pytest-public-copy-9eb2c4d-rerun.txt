@@ -1,0 +1,69 @@
+..........F.                                                             [100%]
+================================== FAILURES ===================================
+________ test_guardrails_tab_every_example_and_answer[service-default] ________
+
+alias = 'service-default'
+
+    @pytest.mark.parametrize("alias", list(gd.ALIASES))
+    def test_guardrails_tab_every_example_and_answer(alias: str) -> None:
+        at = fresh()
+        at.selectbox[0].set_value(alias).run()
+        for kind in gd.ANSWERS:
+            at.selectbox[1].set_value(kind).run()
+            for example in gd.EXAMPLES:
+>               at.text_area(key="guest-message").set_value(example).run()
+
+tests\test_simulator_app.py:159: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+C:\projects\project1\stage12-ai-platform\.venv\Lib\site-packages\streamlit\testing\v1\element_tree.py:501: in run
+    return self.root.run(timeout=timeout)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\projects\project1\stage12-ai-platform\.venv\Lib\site-packages\streamlit\testing\v1\element_tree.py:4396: in run
+    result = self._runner._run(
+C:\projects\project1\stage12-ai-platform\.venv\Lib\site-packages\streamlit\testing\v1\app_test.py:725: in _run
+    self._tree = script_runner.run(
+C:\projects\project1\stage12-ai-platform\.venv\Lib\site-packages\streamlit\testing\v1\local_script_runner.py:236: in run
+    require_widgets_deltas(self, timeout)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+runner = LocalScriptRunner(forward_msg_queue=<streamlit.runtime.forward_msg_queue.ForwardMsgQueue object at 0x0000022E56E11970>...c-42a7-9e63-78d72d4347a3', fragment_ids=())}, {'client_state': page_script_hash: "f92c25143da3d136722d73f9a12dca2a"
+}])
+timeout = 60
+
+    def require_widgets_deltas(runner: LocalScriptRunner, timeout: float = 3) -> None:
+        """Wait for the given ScriptRunner to emit a completion event. If the timeout
+        is reached, the runner will be shutdown and an error will be thrown.
+        """
+    
+        t0 = time.time()
+        while time.time() - t0 < timeout:
+            time.sleep(0.001)
+            if runner.script_stopped():
+                return
+    
+        # If we get here, the runner hasn't yet completed before our
+        # timeout. Create an error string for debugging.
+        err_string = f"AppTest script run timed out after {timeout}(s)"
+    
+        # Shutdown the runner before throwing an error, so that the script
+        # doesn't hang forever.
+        runner.request_stop()
+        runner.join()
+    
+>       raise RuntimeError(err_string)
+E       RuntimeError: AppTest script run timed out after 60(s)
+
+C:\projects\project1\stage12-ai-platform\.venv\Lib\site-packages\streamlit\testing\v1\local_script_runner.py:315: RuntimeError
+---------------------------- Captured stderr call -----------------------------
+2026-12-04 13:43:16.799 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call ------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:542 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+============================= slowest 5 durations =============================
+156.29s call     tests/test_simulator_app.py::test_guardrails_tab_every_example_and_answer[service-default]
+45.38s call     tests/test_simulator_app.py::test_guardrails_tab_every_example_and_answer[notes-default]
+16.86s call     tests/test_simulator_app.py::test_guardrails_tab_every_example_and_answer[triage-default]
+14.60s call     tests/test_simulator_app.py::test_rollout_tab_every_step_is_traced[rollout_b]
+14.41s call     tests/test_simulator_app.py::test_rollout_tab_every_step_is_traced[rollout_a]
+=========================== short test summary info ===========================
+FAILED tests/test_simulator_app.py::test_guardrails_tab_every_example_and_answer[service-default]
+1 failed, 11 passed in 1950.95s (0:32:30)

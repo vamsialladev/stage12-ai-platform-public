@@ -5,6 +5,15 @@ follow semantic versioning once there is a release; nothing is released yet.
 
 ## [Unreleased]
 
+### Fixed (2026-12-04, live app)
+
+- After the push that added the label-trick preset, the live app kept its old `aiplatform` modules in memory
+  (Streamlit Community Cloud updates in place), so every example button on the Guardrails tab failed with an
+  AttributeError. `simulator/codeguard.py` drops those modules when their files change, before the page imports
+  them; a test replays the fault in a real process. Planted bugs 126 and 127.
+- The link check reads the live app at its health endpoint: Community Cloud answers an anonymous checker at the
+  app root with 303 to its sign-in page.
+
 ### Added (2026-12-04, simulator live)
 
 - The simulator is live at https://stage12-model-gate.streamlit.app/ (README "Try it live").
