@@ -9,6 +9,12 @@ exclude = [
     '^http://localhost',
     '^http://127\.0\.0\.1',
 ]
+# Streamlit Community Cloud answers an anonymous checker at an app's root with 303 to its sign-in page (seen on
+# PR 29), while a browser gets the app. Nothing is excluded: the root link is checked at the app's own health
+# endpoint instead, which answers 200 only while the app is up, so a dead app still fails this job.
+remap = [
+    '^https://stage12-model-gate\.streamlit\.app/?$ https://stage12-model-gate.streamlit.app/~/+/_stcore/health',
+]
 exclude_path = ["results"]
 max_retries = 2
 timeout = 20

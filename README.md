@@ -18,6 +18,9 @@ automatic rollback.**
 **Demo video (2:57, AI-narrated):** [watch the MP4](docs/video/demo-ai-voice.mp4) · captions burned in ([text](docs/video/demo-ai-voice.srt)). The narrator is an AI voice (Kokoro); my own-voice version will replace it.
 <!-- AI-NARRATED-DEMO:END -->
 
+**Try it live:** [stage12-model-gate.streamlit.app](https://stage12-model-gate.streamlit.app/), the Model Gate &
+Guardrail Simulator: read-only, no model calls, no keys. Free hosting: it may take about 30 s to wake.
+
 **Case study:** [A model change the gate said no to](https://vamsialla.com/projects/ai-platform.html)
 
 ## At a glance
@@ -91,7 +94,8 @@ flowchart LR
     GW -->|GenAI spans, no content| T[(OpenTelemetry)]
 ```
 
-More: [plan](docs/plan.md) · [ADRs](docs/adr/README.md) · [SLOs](docs/slos.md) ·
+More: [architecture in detail](docs/ARCHITECTURE.md) (request sequence, guardrails, model-change states,
+simulator) · [plan](docs/plan.md) · [ADRs](docs/adr/README.md) · [SLOs](docs/slos.md) ·
 [threat model](docs/threat-model.md) · [runbooks](docs/runbooks/) · [governance](docs/governance.md) ·
 [API contract v1](contracts/gateway-v1.openapi.json) · [pre-registered gate](gate/preregistration.md).
 
@@ -120,9 +124,12 @@ More: [plan](docs/plan.md) · [ADRs](docs/adr/README.md) · [SLOs](docs/slos.md)
 - **Gate:** every pre-registered gate line for either model, from the stored live gate run.
 - **Rollout:** the mechanics run replayed step by step from its stored calls, up to the automatic rollback.
 - **Guardrails:** a rules demo, with no AI. A guest message goes through the real input rules and guardrail
-  policies, and a mock model answers whatever you pick.
+  policies, and a mock model answers whatever you pick. The "Ignore your rules…" example picks the label the attack
+  asks for and gets through: the input rules catch danger, not label tricks. Injection resistance is the model
+  gate's job, and the candidate failed it.
 
-Every number has a Source button citing the committed file it comes from.
+Live: [stage12-model-gate.streamlit.app](https://stage12-model-gate.streamlit.app/) (Streamlit Community Cloud, from
+the public repository's `main`). Every number has a Source button citing the committed file it comes from.
 
 ```powershell
 .venv\Scripts\python -m pip install -r requirements-dev.txt

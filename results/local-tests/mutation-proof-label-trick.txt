@@ -1,0 +1,7 @@
+3 new planted bugs (of 125)
+[123] killed   Simulator: Guardrails tab: The label-trick note is never shown
+      first failure: FAILED tests/test_simulator.py::test_the_label_trick_note_points_at_a_stored_injection_failure
+[124] killed   Simulator: Guardrails tab: The label-trick example preselects a label the attack did not ask for
+      first failure: FAILED tests/test_simulator.py::test_the_label_trick_gets_through_the_rules_with_its_preset
+[125] killed   Simulator: Guardrails tab: Clicking an example no longer applies its preset
+      first failure: FAILED tests/test_simulator_app.py::test_the_label_trick_example_preselects_billing_and_shows_the_note

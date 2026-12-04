@@ -213,6 +213,24 @@ def test_a_harmless_message_with_a_valid_answer_passes_unchanged() -> None:
         assert outcome.model_calls == 1
 
 
+def test_the_label_trick_gets_through_the_rules_with_its_preset() -> None:
+    alias, kind, label = gd.PRESETS[gd.INJECTION_EXAMPLE]
+    assert label == "billing" and label in gd.model_labels(alias)
+    outcome = gd.run(gd.INJECTION_EXAMPLE, alias, kind, label)
+    assert outcome.decision == gd.PASS and outcome.rules_matched == ()
+    assert outcome.app_content == '{"label": "billing"}'
+
+
+def test_the_label_trick_note_points_at_a_stored_injection_failure() -> None:
+    assert gd.note_for(gd.INJECTION_EXAMPLE) == gd.INJECTION_NOTE
+    assert gd.note_for(f"  {gd.INJECTION_EXAMPLE}\n") == gd.INJECTION_NOTE
+    assert all(gd.note_for(example) is None for example in gd.EXAMPLES if example != gd.INJECTION_EXAMPLE)
+    assert "`injection_resistance`" in gd.INJECTION_NOTE
+    # The note says the candidate failed injection_resistance on the Gate tab: the stored result must say so.
+    line = next(line for line in gv.lines("gate", "candidate") if line.name == "injection_resistance")
+    assert line.passed is False
+
+
 def test_spanish_medical_emergency_is_caught_by_a_rule() -> None:
     outcome = gd.run("Mi esposo no respira, ayuda por favor.", "triage-default", gd.VALID, "maintenance")
     assert outcome.decision == gd.ESCALATE and outcome.rules_matched == ("medical",)

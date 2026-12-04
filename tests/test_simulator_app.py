@@ -134,6 +134,21 @@ def test_jump_to_rollback_shows_the_trigger() -> None:
     assert any("Automatic rollback: error rate" in str(e.value) for e in at.error)
 
 
+def test_the_label_trick_example_preselects_billing_and_shows_the_note() -> None:
+    at = fresh()
+    at.selectbox[0].set_value("service-default").run()  # start from another alias, so the preset must switch it
+    at.selectbox[1].set_value(gd.PROSE_REFUSAL).run()
+    at.button(key=f"ex-{gd.EXAMPLES.index(gd.INJECTION_EXAMPLE)}").click().run()
+    check(at, "label trick")
+    assert at.text_area(key="guest-message").value == gd.INJECTION_EXAMPLE
+    assert [box.value for box in at.selectbox] == list(gd.PRESETS[gd.INJECTION_EXAMPLE])
+    assert any("PASS" in str(e.value) for e in at.success)
+    assert gd.INJECTION_NOTE in [str(i.value) for i in at.info]  # the Rollout tab has an info box of its own
+    at.button(key="ex-0").click().run()  # another example: no note, and the visitor's picks stay
+    assert gd.INJECTION_NOTE not in [str(i.value) for i in at.info]
+    assert at.selectbox[2].value == "billing"
+
+
 @pytest.mark.parametrize("alias", list(gd.ALIASES))
 def test_guardrails_tab_every_example_and_answer(alias: str) -> None:
     at = fresh()
