@@ -1,0 +1,22 @@
+10 simulator planted bugs
+[113] killed   Simulator: numbers trace to files: A figure's source is never read: every figure 'resolves' to the number it shows
+      first failure: FAILED tests/test_simulator.py::test_a_figure_whose_number_is_not_in_its_file_is_caught
+[114] killed   Simulator: numbers trace to files: The page shows a raw value instead of the traced figure
+      first failure: FAILED tests/test_simulator_app.py::test_the_first_screen_renders_and_says_what_it_is
+[115] killed   Simulator: numbers trace to files: The rollout replay's numbers have no Source button
+      first failure: FAILED tests/test_simulator_app.py::test_the_first_screen_renders_and_says_what_it_is
+[116] killed   Simulator: Gate tab: Every candidate line shows PASS, whatever the gate stored
+      first failure: FAILED tests/test_simulator.py::test_candidate_lines_are_the_gates_own_checks[gate]
+[117] killed   Simulator: Gate tab: The incumbent fails a mark it meets exactly (990 of 990 valid answers against 100%)
+      first failure: FAILED tests/test_simulator.py::test_incumbent_lines_apply_the_marks_and_skip_comparisons
+[118] killed   Simulator: Rollout tab: The replay never checks the error rate, so the planted failure would roll back for latency
+      first failure: FAILED tests/test_simulator.py::test_the_replay_reproduces_the_stored_rollback[rollout_b]
+[119] killed   Simulator: Rollout tab: The replay's first canary check comes one request late
+      first failure: FAILED tests/test_simulator.py::test_no_check_and_no_rollback_before_the_twentieth_candidate_request[rollout_a]
+[120] killed   Simulator: Rollout tab: Shadow agreement counts disagreements
+      first failure: FAILED tests/test_simulator.py::test_the_replayed_shadow_matches_the_stored_one[rollout_a]
+[121] killed   Simulator: Guardrails tab: The demo's gateway is built without guardrails, so 'no policy, no service' never refuses
+      first failure: FAILED tests/test_simulator.py::test_no_policy_no_service_refuses_before_any_model_call
+[122] killed   Simulator: Guardrails tab: The demo never shows an escalation
+      first failure: FAILED tests/test_simulator.py::test_a_danger_rule_escalates_whatever_the_mock_says
+ALL CAUGHT

@@ -1,0 +1,6 @@
+# What Streamlit Community Cloud installs for the simulator (it reads the requirements file next to the main file).
+# Only what the page imports: tests/test_simulator.py checks the import list and that shared pins match
+# ../requirements.txt. No model is called from the page, so no provider SDK is needed.
+opentelemetry-api~=1.45.2
+opentelemetry-sdk~=1.45.2
+streamlit~=1.68.0

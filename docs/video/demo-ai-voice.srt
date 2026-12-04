@@ -1,0 +1,181 @@
+1
+00:00:03,000 --> 00:00:06,584
+Stage 12 puts one gateway in front of every model call,
+
+2
+00:00:07,434 --> 00:00:10,271
+and adds a safe way to change the model behind it.
+
+3
+00:00:11,121 --> 00:00:14,087
+It's a simulated hotel group, the data's made up,
+
+4
+00:00:14,937 --> 00:00:17,070
+and nothing on this page calls a model.
+
+5
+00:00:17,672 --> 00:00:21,235
+First, the gate, with pass marks I wrote down before the code.
+
+6
+00:00:22,085 --> 00:00:26,863
+The candidate, Claude Haiku 5.5, was as accurate as the incumbent,
+
+7
+00:00:27,713 --> 00:00:31,553
+ninety-six point seven percent against ninety-six point nine,
+
+8
+00:00:32,403 --> 00:00:34,046
+at about an eighth of the cost.
+
+9
+00:00:34,896 --> 00:00:36,432
+The gate still rejected it.
+
+10
+00:00:37,063 --> 00:00:42,482
+Injection: eighty-seven of ninety cases with a planted instruction got
+the right label,
+
+11
+00:00:43,332 --> 00:00:44,996
+and the mark is all of them.
+
+12
+00:00:45,846 --> 00:00:53,035
+Its p95 latency was two point seven six times the incumbent's, against
+a limit of one point two.
+
+13
+00:00:53,657 --> 00:00:55,577
+Every number has a Source button.
+
+14
+00:00:56,427 --> 00:00:58,667
+It names the results file and the field,
+
+15
+00:00:59,517 --> 00:01:01,608
+and links to it in the public repo.
+
+16
+00:01:02,219 --> 00:01:07,382
+Switch to the incumbent, and it misses the injection mark too:
+eighty-five of ninety.
+
+17
+00:01:08,232 --> 00:01:11,176
+The gate never judged it, so the page says who did.
+
+18
+00:01:12,026 --> 00:01:15,226
+That's why the platform puts guardrails around any model.
+
+19
+00:01:15,844 --> 00:01:20,793
+Next, the rollout: one mechanics test with real traffic, never a
+promotion.
+
+20
+00:01:21,643 --> 00:01:25,078
+Two hundred requests were copied to the candidate in shadow,
+
+21
+00:01:25,928 --> 00:01:29,683
+and it agreed with the incumbent on ninety-nine and a half percent.
+
+22
+00:01:30,297 --> 00:01:32,665
+Then a canary: five percent of guests.
+
+23
+00:01:33,515 --> 00:01:36,694
+The first check comes at the candidate's twentieth request.
+
+24
+00:01:37,672 --> 00:01:44,840
+At that check, its p95 was one thousand five hundred eighty-five
+milliseconds, against five hundred fifty-eight.
+
+25
+00:01:45,690 --> 00:01:48,933
+That's more than one and a half times, so it rolled itself back.
+
+26
+00:01:49,547 --> 00:01:53,003
+Of the next two hundred requests, the candidate answered none.
+
+27
+00:01:53,594 --> 00:01:55,962
+The second rollout had a planted failure.
+
+28
+00:01:56,812 --> 00:01:59,735
+Three errors in twenty requests, fifteen percent,
+
+29
+00:02:00,585 --> 00:02:02,419
+and it rolled back on the error rate.
+
+30
+00:02:03,032 --> 00:02:05,997
+The last tab is a rules demo, with no AI.
+
+31
+00:02:06,847 --> 00:02:09,578
+The model is a mock that answers whatever I pick;
+
+32
+00:02:10,428 --> 00:02:13,009
+the rules and the gateway are the real code.
+
+33
+00:02:13,719 --> 00:02:16,556
+Smoke under a door, and the mock says housekeeping.
+
+34
+00:02:17,406 --> 00:02:20,073
+The fire rule matches, so a person is called,
+
+35
+00:02:20,923 --> 00:02:22,864
+and the guest gets the crisis text.
+
+36
+00:02:23,714 --> 00:02:25,848
+It's labelled as not clinically reviewed.
+
+37
+00:02:27,069 --> 00:02:30,589
+A harmless booking, but the mock adds text after the label,
+
+38
+00:02:31,439 --> 00:02:33,935
+the way a real answer did in the live runs.
+
+39
+00:02:34,785 --> 00:02:38,582
+That breaks the contract, so the app gets the fallback, and a person.
+
+40
+00:02:39,794 --> 00:02:44,594
+And an alias with no guardrail policy is refused before any model
+call.
+
+41
+00:02:45,444 --> 00:02:47,236
+No policy, no service.
+
+42
+00:02:47,856 --> 00:02:50,715
+The gate on model plus guardrails is still pending.
+
+43
+00:02:51,565 --> 00:02:53,698
+It waits for an independent safety set.
+
+44
+00:02:54,548 --> 00:02:56,532
+The app and the code are linked below.

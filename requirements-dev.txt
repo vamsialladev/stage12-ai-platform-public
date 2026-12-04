@@ -6,3 +6,5 @@ pytest-cov~=7.1.0
 ruff~=0.17.6
 mypy~=2.4.1
 pip-audit~=2.10.1
+# The simulator page and its AppTest tests (simulator/streamlit_app.py)
+streamlit~=1.68.0

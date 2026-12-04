@@ -12,6 +12,13 @@ automatic rollback.**
 > numbers in the logs refer to that private repository; their results are stored in this one under `results/`.
 
 <!-- DEMO-VIDEO -->
+<!-- AI-NARRATED-DEMO:START -->
+<a href="docs/video/demo-ai-voice.mp4"><img src="docs/video/demo-ai-voice.jpg" alt="Demo video, AI-narrated: the Stage 12 simulator's gate lines for Claude Haiku 5.5 and 4.5 with a cited source, the replay of shadow and a canary that rolls itself back, and the rules demo escalating a smoke report, replacing an answer that broke the contract, and refusing an alias with no guardrail policy" width="720"></a>
+
+**Demo video (2:57, AI-narrated):** [watch the MP4](docs/video/demo-ai-voice.mp4) · captions burned in ([text](docs/video/demo-ai-voice.srt)). The narrator is an AI voice (Kokoro); my own-voice version will replace it.
+<!-- AI-NARRATED-DEMO:END -->
+
+**Case study:** [A model change the gate said no to](https://vamsialla.com/projects/ai-platform.html)
 
 ## At a glance
 
@@ -106,9 +113,31 @@ More: [plan](docs/plan.md) · [ADRs](docs/adr/README.md) · [SLOs](docs/slos.md)
 
 ## How to run
 
+### The simulator (no model calls, no keys)
+
+`simulator/streamlit_app.py` is a read-only page over the stored results ([ADR 0014](docs/adr/0014-read-only-simulator.md)):
+
+- **Gate:** every pre-registered gate line for either model, from the stored live gate run.
+- **Rollout:** the mechanics run replayed step by step from its stored calls, up to the automatic rollback.
+- **Guardrails:** a rules demo, with no AI. A guest message goes through the real input rules and guardrail
+  policies, and a mock model answers whatever you pick.
+
+Every number has a Source button citing the committed file it comes from.
+
+```powershell
+.venv\Scripts\python -m pip install -r requirements-dev.txt
+```
+
+```powershell
+.venv\Scripts\python -m streamlit run simulator\streamlit_app.py
+```
+
+### The gateway and the pipeline
+
 Everything in this phase runs **in GitHub Actions** (`.github/workflows/ci.yml`). Open a pull request or push to
-`main` and eight jobs run: lint, type check, tests with coverage, secret scan, dependency audit, sealed-split
-guard, planted-bug proofs, and the mock-phase report (its numbers appear in the job summary).
+`main` and eleven jobs run: lint, type check, tests with coverage, secret scan, dependency audit, sealed-split
+guard, planted-bug proofs, the mock-phase report (its numbers appear in the job summary), the container, the link
+check, and the simulator with only its deploy requirements.
 
 To run it on a machine that is free (Windows PowerShell, Python 3.12):
 
@@ -172,9 +201,9 @@ and `.json`; each row is also in [docs/verification-log.md](docs/verification-lo
 
 ### Tests and guards
 
-- **628 tests pass, 98% coverage** (branch coverage; CI run 46792638465 on `main`, 2026-12-02 UTC. It was 379 tests
-  in run 46322136519 on 2026-11-29, and 238 in run 46167172450).
-- **110 of 110 planted bugs were caught**, across 19 guards (same run; 46 of 46 across 13 guards on 2026-11-29):
+- **636 tests pass, 98% coverage** (branch coverage; CI run 46883054572 on `main`, 2026-12-02. It was 379 tests in
+  run 46322136519 on 2026-11-29, and 238 in run 46167172450).
+- **112 of 112 planted bugs were caught**, across 19 guards (same run; 46 of 46 across 13 guards on 2026-11-29):
   for each one a CI job plants a bug, runs the guard's tests and requires a failure
   ([tests/mutations.toml](tests/mutations.toml)).
 
