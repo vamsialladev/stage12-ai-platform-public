@@ -5,6 +5,11 @@ follow semantic versioning once there is a release; nothing is released yet.
 
 ## [Unreleased]
 
+### Checked (2026-12-04, live)
+
+- Live app 12 of 12 headless checks; deployed site pages 24 of 24; Lighthouse live (mobile, median of 5) 100 on
+  all four categories for the case study, Home and Projects. Verification log row 95.
+
 ### Fixed (2026-12-04, live app)
 
 - After the push that added the label-trick preset, the live app kept its old `aiplatform` modules in memory
