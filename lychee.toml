@@ -10,10 +10,12 @@ exclude = [
     '^http://127\.0\.0\.1',
 ]
 # Streamlit Community Cloud answers an anonymous checker at an app's root with 303 to its sign-in page (seen on
-# PR 29), while a browser gets the app. Nothing is excluded: the root link is checked at the app's own health
-# endpoint instead, which answers 200 only while the app is up, so a dead app still fails this job.
+# PR 29), while a browser gets the app. Nothing is excluded: the root link is checked at Community Cloud's status
+# API for the app, which answers 200 while the app exists, awake or asleep. The app's own health endpoint was used
+# first and failed PR 32 with 400 because a free app sleeps after a quiet day (status 12) until a visitor wakes it.
+# An app that does not exist answers 404 there, so a deleted app still fails this job.
 remap = [
-    '^https://stage12-model-gate\.streamlit\.app/?$ https://stage12-model-gate.streamlit.app/~/+/_stcore/health',
+    '^https://stage12-model-gate\.streamlit\.app/?$ https://stage12-model-gate.streamlit.app/api/v2/app/status',
 ]
 exclude_path = ["results"]
 max_retries = 2

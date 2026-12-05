@@ -1,0 +1,25 @@
+PASS 1280: case study links the live app 
+PASS 1280: case study has Watch the demo 
+PASS 1280: demo heading 'Watch the demo (AI-narrated, 2:57)'
+PASS 1280: video metadata loads 176.5 s
+PASS 1280: captions load 44 cues
+PASS 1280: no horizontal scroll 
+PASS 1280: case study, no console or CSP errors []
+PASS 1280: stage card says Live 
+PASS 1280: stage card links ["Case study \u2192", "Live app \u2192", "Watch the demo (2:57, AI-narrated) \u2192", "GitHub \u2192"]
+PASS 1280: Projects feature card links ["Live app \u2192", "Watch the demo \u2192", "Case study \u2192", "GitHub \u2192"]
+PASS 1280: no horizontal scroll on Projects 
+PASS 1280: Projects, no console or CSP errors []
+PASS 375: case study links the live app 
+PASS 375: case study has Watch the demo 
+PASS 375: demo heading 'Watch the demo (AI-narrated, 2:57)'
+PASS 375: video metadata loads 176.5 s
+PASS 375: captions load 44 cues
+PASS 375: no horizontal scroll 
+PASS 375: case study, no console or CSP errors []
+PASS 375: stage card says Live 
+PASS 375: stage card links ["Case study \u2192", "Live app \u2192", "Watch the demo (2:57, AI-narrated) \u2192", "GitHub \u2192"]
+PASS 375: Projects feature card links ["Live app \u2192", "Watch the demo \u2192", "Case study \u2192", "GitHub \u2192"]
+PASS 375: no horizontal scroll on Projects 
+PASS 375: Projects, no console or CSP errors []
+{"passed": 24, "checks": 24}

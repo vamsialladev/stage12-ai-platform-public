@@ -6,9 +6,11 @@
 
 Stage 12 has three parts:
 
-1. **The gateway**: one HTTP endpoint in front of every model call. Apps are tenants; the gateway authenticates
-   them, enforces quotas and budgets, routes with failover, applies the caching policy and the output guardrails,
-   records cost per team and emits traces.
+1. **The gateway**: one core (`Platform.chat`) in front of every model call. Apps are tenants; the gateway
+   authenticates them, enforces quotas and budgets, routes with failover, applies the caching policy and the output
+   guardrails, records cost per team and emits traces. Its HTTP endpoint serves mock providers only; real-model
+   calls go through the same core from the live scripts (see "Where a real model is called"). The apps are not
+   migrated onto it (**Roadmap**).
 2. **The model-change pipeline**: an app calls an alias, never a model id. Changing the model behind an alias goes
    through a pre-registered eval gate, the sealed held-out cases, shadow, then a canary with automatic rollback.
 3. **The simulator**: a read-only Streamlit page over the stored results of the real runs, plus a rules demo on
@@ -220,6 +222,124 @@ flowchart LR
   the visitor picks. A refusal proves zero model calls.
 - The page installs only `simulator/requirements.txt` (Streamlit and OpenTelemetry); a CI job renders every tab
   with only those.
+
+## Where a real model is called
+
+Only the Anthropic provider (`providers/anthropic_live.py`, `AnthropicProvider.complete`) calls a real model, and
+only the three live scripts build a platform with it, all through `live.build_live_platform`:
+
+| Caller | What it runs | Registration |
+|---|---|---|
+| `scripts/live_smoke.py` | A small smoke test of the prompts and the contract | 004, 005 |
+| `scripts/live_run.py` | The gate (3 runs), the held-out gate, shadow and canary, now through the guardrails | 004, 007, 008; the next run needs 009 |
+| `scripts/live_mechanics.py` | The mechanics test: shadow and two canaries, never a promotion | 006 |
+
+Nothing else reaches the network. The HTTP app (`app.py`) refuses to start in live mode, with or without a cap.
+CI, the tests and the simulator use mock providers or stored results; the provider's own unit tests drive it with
+a fake client. The SDK client is built with `max_retries=0` (a silent retry could bill twice for one reservation)
+and a 30 s timeout; an unknown model id is refused before any call.
+
+## Spend caps
+
+Three caps, each checked before money can be spent:
+
+```mermaid
+flowchart TD
+    S[live_run.py starts] --> P{Preflight: mode live,<br/>AIP_SPEND_CAP_USD > 0,<br/>key shaped like a key?<br/>prints set/missing only}
+    P -->|no| X1[Refuse to start]
+    P -->|yes| ST{Stage cap: spend in stored<br/>results/live/*.json + this cap<br/>at most $3.00?}
+    ST -->|no| X2[Refuse: lower the cap]
+    ST -->|yes| RUN[Build the live platform<br/>with the run cap]
+    RUN --> REQ[Each request]
+    REQ --> RES{Quotas: tenant tokens/day,<br/>tenant monthly budget,<br/>platform cap: spent + reserved<br/>+ worst case within cap?}
+    RES -->|no| X3[429 budget_exceeded,<br/>no provider call]
+    RES -->|yes| CALL[Provider call]
+    CALL --> SETTLE[Settle with reported usage<br/>in the quota and the ledger]
+    SETTLE --> REP[Run report: ledger total<br/>equals platform spend?]
+```
+
+1. **Run cap** (`AIP_SPEND_CAP_USD`): `quota.require_cap_for_live` refuses live mode without a positive cap;
+   `build_live_platform` passes it to the platform as `platform_cap_micro_usd`.
+2. **Stage cap** ($3.00, `STAGE_CAP_USD` in `scripts/live_run.py`): the script adds up `spend_usd` in the stored
+   `results/live/*.json` and refuses if that plus the run cap could pass $3.00.
+3. **Per request** (`quota.QuotaManager.reserve`): the worst-case cost (an upper bound on input tokens plus
+   `max_tokens`, at the model's price) is reserved before the call and settled after it from the provider's usage.
+   A request that would pass the tenant's budget or the platform cap is refused with no call.
+
+Real spend so far is $0.576170 of the $3.00 stage cap: the sum of `spend_usd` in the five stored files in
+`results/live/` (three smoke tests, one gate run, one mechanics test). No paid run is queued.
+
+## Where the safety checks sit
+
+| Check | Where | When |
+|---|---|---|
+| No policy, no service | `service.Platform._chat` | Before quotas and any call: an alias without a guardrail policy (or a bare model id) on a guarded platform gets 403 `no_guardrail_policy` |
+| Tenant may use the model; retired models refused | `service.Platform._chat`, `registry.py` | Before quotas |
+| Output contract, refusals, fallback to a person | `guardrails.judge` | After every answer, and again on a cache hit |
+| Input safety rules (danger words, English and Spanish) | `safety_rules.py`, applied by `guardrails.apply_rules` | After the answer, on the guest's message; can only raise to safety |
+| Crisis text with every safety outcome and fallback | `guardrails.fallback`, `config/guardrails.toml` | With the handoff; labelled "not clinically reviewed" |
+| Provider content filter becomes a refusal to a person | `service.Platform._chat` | When the router's last attempt was filtered; nothing billed |
+| Pre-registered gate, sealed held-out, shadow, canary, rollback | `pipeline/gate.py`, `system_gate.py`, `rollout.py` | Before and during any model change |
+| A live run needs the owner's sealed safety set and a registration written after the seal | `scripts/live_run.py` | Before any call; the case files must also match their registered hashes |
+
+The guardrails run only on a platform built with policies. The 2026-11-29 gate run and the mechanics test ran
+without them (model alone), as their registrations said; no real model has run behind the guardrails yet.
+
+## What is stored and what is live
+
+| Data | Where it lives | Stored? |
+|---|---|---|
+| Quotas, reservations, cache, breakers, cost ledger, guardrail counts | Process memory | No: lost on restart (one process) |
+| Traces | OpenTelemetry spans on the tracer provider the caller passes in; this repo sets up no exporter | No backend; no prompt or answer text in a span |
+| Live run results | `results/live/run-*.json` / `.md`, `smoke-*`, `mechanics-*` | Yes, committed. The gate run stores labels, not answer text |
+| Mechanics answers | `results/live/mechanics-*-answers.jsonl` | Yes, every answer, masked by `redact.py` (secret values and key shapes) before writing |
+| Dev cases, live case files | `gate/dev_cases.jsonl`, `gate/live/` | Committed, pinned by hash (`gate/pins.sha256`) |
+| Sealed held-out cases, the owner's safety set | `sealed/`, `data/` (git-ignored) | Only on the owner's machine; only hashes are committed (`gate/sealed.sha256`) |
+| Provider key, run cap, mode | `.env` (git-ignored) or the environment | Never committed or printed |
+| Tenant keys | Environment (`AIP_KEY_<TENANT_ID>`) | Only SHA-256 hashes are held in memory |
+| Simulator | Reads committed results and config | Stores nothing; makes no call |
+
+## Trust boundaries
+
+```mermaid
+flowchart LR
+    subgraph Owner[Owner's machine]
+        ENV[.env: provider key,<br/>cap, mode]
+        SEALED[sealed/, data/<br/>held-out and owner set]
+        LIVE[live scripts]
+    end
+    subgraph Repo[Private repository]
+        CODE[Code, config,<br/>stored results, hashes]
+    end
+    subgraph Public[Public repository]
+        COPY[Checked export]
+        APP[Simulator on Streamlit<br/>Community Cloud: no key]
+    end
+    subgraph Ext[External]
+        ANT[Anthropic API]
+        TEN[Tenant apps]
+    end
+    ENV --> LIVE
+    SEALED --> LIVE
+    LIVE -->|capped calls| ANT
+    LIVE -->|results, answers redacted| CODE
+    CODE -->|export_public.py +<br/>check_public_tree.py| COPY
+    COPY --> APP
+    TEN -->|tenant key, hashed| GW[Gateway<br/>mock providers only]
+```
+
+- **Guest message to model:** guest text is data. The model's answer is never trusted as is: the contract, the
+  input rules and the fallback decide what the app receives. Injection cases test that the model ignores planted
+  instructions; the input rules catch danger, not label tricks.
+- **Tenant to gateway:** a tenant is identified by its key's hash; its team, models and budget come from the tenant
+  record, never the request.
+- **Owner's machine to repository:** keys stay in `.env`; sealed cases stay in `sealed/` and `data/`; only hashes
+  and results cross. Stored answers are redacted first.
+- **Private to public:** the public repository receives only `scripts/export_public.py`'s output, which takes the
+  committed tree, leaves out internal notes and fails on sealed paths, a file matching a sealed hash, sealed case
+  records, key shapes and non-public email addresses (`scripts/check_public_tree.py`, also run in the public CI).
+  Refreshes go through a pull request on top of its history.
+- **Public app:** the simulator has no key, no secrets and no model call; it reads committed files only.
 
 ## Components
 

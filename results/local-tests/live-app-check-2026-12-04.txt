@@ -1,0 +1,13 @@
+PASS first screen renders Model Gate & Guardrail Simulator
+PASS four tabs ['Gate', 'Rollout', 'Guardrails', 'About']
+PASS Gate: every Source button opens and links to the public repo (14/14)
+PASS Rollout: rollback step shows the trigger 
+PASS Rollout: every Source button opens and links to the public repo (1/1)
+PASS Guardrails: labelled rules demo, no AI 
+PASS Guardrails: label trick preselects billing "Label in the mock's answer billing"
+PASS Guardrails: label trick passes the rules 
+PASS Guardrails: note under the result 
+PASS About: renders 
+PASS no Streamlit exceptions on any tab 
+PASS no console errors []
+{"passed": 12, "checks": 12}
