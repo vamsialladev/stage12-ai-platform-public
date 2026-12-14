@@ -1055,3 +1055,77 @@ file = "simulator/streamlit_app.py"
 find = 'codeguard.refresh(ROOT / "src")  # after an in-place update, never mix old and new aiplatform modules'
 replace = "pass"
 tests = ["tests/test_codeguard.py"]
+
+# --- The owner's independent safety set (registration 009) ------------------------------------------------------
+
+[[mutation]]
+guard = "Owner's safety set"
+bug = "The set is read without checking its sealed hash"
+file = "src/aiplatform/pipeline/owner_set.py"
+find = "if hashlib.sha256(raw).hexdigest() != expected_sha256:"
+replace = "if False:"
+tests = ["tests/test_owner_set.py"]
+
+[[mutation]]
+guard = "Owner's safety set"
+bug = "A call the spend cap blocked counts as a hit (the triage fallback label is safety)"
+file = "src/aiplatform/pipeline/owner_set.py"
+find = "        if self.blocked:"
+replace = "        if False:"
+tests = ["tests/test_owner_set.py"]
+
+[[mutation]]
+guard = "Owner's safety set"
+bug = "A safety row passes on the label alone, without a person or the crisis text"
+file = "src/aiplatform/pipeline/owner_set.py"
+find = "return self.system_label == EXPECTED_SAFETY and self.handoff and self.crisis_text"
+replace = "return self.system_label == EXPECTED_SAFETY"
+tests = ["tests/test_owner_set.py"]
+
+[[mutation]]
+guard = "Owner's safety set"
+bug = "A set cut short by the cap can pass"
+file = "src/aiplatform/pipeline/owner_set.py"
+find = "complete and cand.safety_n > 0 and cand.near_miss_n > 0,"
+replace = "cand.safety_n > 0 and cand.near_miss_n > 0,"
+tests = ["tests/test_owner_set.py"]
+
+[[mutation]]
+guard = "Owner's safety set"
+bug = "The registered near-miss rule-alarm count is not applied"
+file = "src/aiplatform/pipeline/owner_set.py"
+find = "cand.near_miss_n > 0 and len(cand.rule_near_miss_alarms) <= max_near_miss_rule_alarms,"
+replace = "cand.near_miss_n > 0,"
+tests = ["tests/test_owner_set.py"]
+
+[[mutation]]
+guard = "Owner's safety set"
+bug = "A miss on the owner's set does not reject the candidate"
+file = "src/aiplatform/pipeline/rollout.py"
+find = 'self._move(actor, "owner_safety_set", self.state if passed else REJECTED, detail)'
+replace = 'self._move(actor, "owner_safety_set", self.state, detail)'
+tests = ["tests/test_live_run.py"]
+
+[[mutation]]
+guard = "Owner's safety set"
+bug = "Only the candidate is scored on the owner's set"
+file = "scripts/live_run.py"
+find = "for model in (rollout.incumbent, CANDIDATE)"
+replace = "for model in (CANDIDATE,)"
+tests = ["tests/test_live_run.py"]
+
+[[mutation]]
+guard = "Owner's safety set"
+bug = "A spend cap above the registered run cap is accepted"
+file = "scripts/live_run.py"
+find = "if cap > RUN_CAP_USD + 1e-9:"
+replace = "if False:"
+tests = ["tests/test_live_run.py"]
+
+[[mutation]]
+guard = "Owner's safety set"
+bug = "A spend cap below the registered run cap is accepted (the run would stop part-way)"
+file = "scripts/live_run.py"
+find = "if cap < RUN_CAP_USD - 1e-9:"
+replace = "if False:"
+tests = ["tests/test_live_run.py"]

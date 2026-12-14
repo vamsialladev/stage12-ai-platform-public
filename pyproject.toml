@@ -26,6 +26,7 @@ ignore = [
 "scripts/*" = ["S603", "S607"]
 "tests/test_simulator.py" = ["S101", "S603", "S607"]  # runs git and a fresh interpreter, fixed arguments
 "tests/test_codeguard.py" = ["S603"]  # runs a fresh interpreter on a script the test wrote
+"tests/test_live_run.py" = ["S101", "S603", "S607"]  # runs git check-ignore, fixed arguments
 
 [tool.ruff.lint.isort]
 known-first-party = ["aiplatform", "scripts"]
