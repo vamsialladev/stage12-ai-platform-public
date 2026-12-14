@@ -265,6 +265,13 @@ class Rollout:
         self._move(actor, "eval_gate", GATE_PASSED if not failed else REJECTED, detail)
         return decision
 
+    def record_owner_set(self, passed: bool, detail: dict[str, object], actor: str = PIPELINE_ACTOR) -> None:
+        """The owner's independent safety set, scored once right after the eval gate, whatever the gate decided.
+
+        A miss rejects the candidate; a pass after a rejected gate changes nothing (registration 009)."""
+        self._require(GATE_PASSED, REJECTED)
+        self._move(actor, "owner_safety_set", self.state if passed else REJECTED, detail)
+
     # --- stage 1b: sealed held-out cases (registration 003) ----------------------------------------------
 
     def run_heldout(self, actor: str = PIPELINE_ACTOR) -> GateDecision | SystemGateDecision | None:

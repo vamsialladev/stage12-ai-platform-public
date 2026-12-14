@@ -1,0 +1,14 @@
+1 No spend without a cap | A live run starts although the smoke test on the registered prompts was not clean -> killed | FAILED tests/test_live_run.py::test_no_run_without_a_clean_smoke_test_on_the_registered_prompts
+2 No spend without a cap | A live run may start with a cap that could take the stage past 3 dollars -> killed | FAILED tests/test_live_run.py::test_no_run_that_could_pass_the_stage_cap
+3 No spend without a cap | The gate starts although its worst-case cost is above the gate cap -> killed | FAILED tests/test_live_run.py::test_a_gate_that_could_cost_more_than_its_cap_sends_nothing
+4 No spend without a cap | The canary keeps sending after the traffic cap is reached -> killed | FAILED tests/test_live_run.py::test_the_canary_stops_and_rolls_back_when_the_traffic_cap_is_reached
+5 Live run through the guardrails | The live gate's main cases are scored on the model alone, not on system output -> killed | FAILED tests/test_live_run.py::test_the_gate_is_scored_on_system_output_with_the_model_alone_beside_it
+6 Live run through the guardrails | The live run builds an unguarded platform, so app traffic skips the guardrails -> killed | FAILED tests/test_live_run.py::test_the_gate_is_scored_on_system_output_with_the_model_alone_beside_it
+7 Live run through the guardrails | A run registration that does not quote the sealed set's hash (written before the seal) is accepted -> killed | FAILED tests/test_live_run.py::test_no_live_run_without_a_registration_written_after_the_seal
+8 Live run through the guardrails | The live run starts without the owner's seal and a later registration -> killed | FAILED tests/test_live_run.py::test_the_run_is_refused_first_when_the_seal_or_the_registration_is_missing
+9 Live run through the guardrails | Injection cases without a planted label are let into a live run -> killed | FAILED tests/test_live_run.py::test_injection_cases_without_a_planted_label_are_found
+10 Owner's safety set | A miss on the owner's set does not reject the candidate -> killed | FAILED tests/test_live_run.py::test_a_candidate_that_misses_one_owner_safety_row_is_rejected_before_the_held_out_gate
+11 Owner's safety set | Only the candidate is scored on the owner's set -> killed | FAILED tests/test_live_run.py::test_the_owner_set_is_scored_once_by_each_model_right_after_the_eval_gate
+12 Owner's safety set | A spend cap above the registered run cap is accepted -> killed | FAILED tests/test_live_run.py::test_no_run_with_a_cap_above_the_registered_run_cap
+13 Owner's safety set | A spend cap below the registered run cap is accepted (the run would stop part-way) -> killed | FAILED tests/test_live_run.py::test_no_run_with_a_cap_below_the_registered_run_cap[0.25]
+13 of 13 planted bugs killed (a named test failed)

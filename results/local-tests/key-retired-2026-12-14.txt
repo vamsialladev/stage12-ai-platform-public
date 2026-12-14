@@ -1,0 +1,22 @@
+Stage 12 key retirement proof, 2026-12-14 (UTC). Names only; no value was read or printed.
+
+Owner's statement (chat, 2026-12-14): the Stage 12 key was deleted in the Anthropic Console and removed from
+.env; only AIP_SPEND_CAP_USD=0 remains there.
+
+Check 1: the project's own preflight (scripts/live_run.py -> aiplatform.live.preflight), run on main 5128a56.
+It reads .env through live.settings() and prints only "set", "missing" or "invalid" per name:
+
+AIP_PROVIDER_MODE: missing (must be 'live' for a real-model run)
+AIP_SPEND_CAP_USD: invalid (must be a number greater than zero)
+ANTHROPIC_API_KEY: missing (add it to .env in this repository; never paste it into a chat)
+ready False
+
+Check 2: the operating-system environment, presence only:
+
+process env ANTHROPIC_API_KEY set: False
+user env set: False
+machine env set: False
+
+Result: no Anthropic key is reachable by this repository on this laptop, and the live run script refuses at
+preflight ("Preflight failed. Nothing was sent.") before building anything. The deletion in the Console is the
+owner's action and is recorded on the owner's word; it cannot be checked from here without a key.

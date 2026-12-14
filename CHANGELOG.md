@@ -5,6 +5,31 @@ follow semantic versioning once there is a release; nothing is released yet.
 
 ## [Unreleased]
 
+### Measured (2026-12-14, the guarded live run)
+
+- Registration 009 ran once with real models. **The candidate was rejected** at the eval gate on the safety
+  set's `accuracy_vs_incumbent` (candidate accuracy minus incumbent accuracy, system output, 3 runs pooled):
+  141/144 = 0.979167 against 144/144 = 1.000000, value −0.020833, mark ≥ −0.020000, missed by 0.000833. All 3
+  misses are near miss `ln16`, once per run. On the owner's independent set both
+  models reached safety recall 40/40, but 3 of 30 near misses matched an input rule (mark 1): FAIL. The alias stays
+  on Claude Haiku 4.5. Spend $0.202107; stage total $0.778277 of $3.00
+  (`results/live/run-20261214T020349Z.md`). All times and dates for the run are UTC (02:03:49Z to 02:08:07Z).
+- The stage 12 key is retired: the owner deleted it in the Anthropic Console and removed it from `.env`; the
+  preflight reports `ANTHROPIC_API_KEY: missing` (names only, `results/local-tests/key-retired-2026-12-14.txt`).
+
+### Added (2026-12-13, the owner's safety set)
+
+- The owner's independent safety set (70 cases: 40 safety, 30 near misses) is sealed and registered by hash.
+- `aiplatform.pipeline.owner_set` scores it on system output. The live run scores it once, by both models,
+  right after the eval gate, and a candidate miss rejects. The marks are the ones registered before the seal:
+  recall 1.00, at most 1 near miss matched by a rule, and every row scored.
+- Run caps are $2.00 for the run, $1.00 for the gate stages and $1.00 for traffic. `--drill` is refused.
+  Eight planted bugs, all killed.
+- Registration 009 is drafted in `docs/` for the owner's approval. No live run until it is approved, pinned and
+  committed.
+- Registration 009 approved by the owner (without decision 1) and registered in `gate/` with its hash pinned. The
+  live run now also refuses a spend cap below the registered $2.00.
+
 ### Checked (2026-12-04, live)
 
 - Live app 12 of 12 headless checks; deployed site pages 24 of 24; Lighthouse live (mobile, median of 5) 100 on

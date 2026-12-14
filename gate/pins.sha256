@@ -23,3 +23,6 @@ af8437f7ea65423e976f1f0ed36abd12ef10c7a1152b33fa797b339bb0ce92b9  registration-0
 # 2026-12-01: the same cases with each injection case's planted label (registration 007). Without the planted
 # key they reduce to the registered files above, byte for byte. manifest.json is unchanged.
 066d8c663349918f5756aaf805b7cf806c1e58970d4474571396fe59d5fa1057  live/manifest-planted.json
+# Registration 009 (2026-12-13, approved by the owner): one live run through the guardrails; the owner's set,
+# sealed the same day, scored once. It quotes the sealed set's hash, so it was written after the seal.
+eab1e7b109c62ee27da224eac6c3c761a1b28214a5809da3a0a8b9b5895617cd  registration-009-guarded-live-run.md

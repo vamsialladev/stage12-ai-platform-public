@@ -1,7 +1,7 @@
 """M7b and M7c: one real model change through the whole pipeline. REAL MODELS, REAL SPEND.
 
     python scripts/live_run.py            # gate (3 runs), held-out gate, shadow, canary
-    python scripts/live_run.py --drill    # the same, then a rollback drill if the candidate was promoted
+    python scripts/live_run.py --drill    # refused under registration 009 (it would score the owner's set twice)
 
 Its first run (2026-11-29) followed gate/registration-004-live-gate.md and measured each model alone; that result
 is stored and stands. Since 2026-12-01 the script runs through the guardrails (registrations 007 and 008): the
@@ -13,8 +13,11 @@ cases carry their planted labels. It refuses to start unless:
 * the owner's independent safety set is sealed, and a run registration (009 or later, hash pinned, committed)
   quotes its hash, so the registration was written after the seal (registration 008, owner 2026-12-01),
 * the latest smoke test is version 3 and a clean pass (the precondition in registrations 004 and 005),
-* what this stage has already spent, plus this run's cap, is at most $3.00,
-* the case files match their registered hashes.
+* this run's cap is at most RUN_CAP_USD, and what this stage has already spent, plus that cap, is at most $3.00,
+* the case files match their registered hashes, the owner's set included.
+
+Under registration 009 the owner's independent safety set is scored once, by both models, right after the eval
+gate and whatever the gate decided (``aiplatform.pipeline.owner_set``). A miss rejects the candidate.
 
 Rate-limit and overload answers from the provider are waited out at the provider port (at most five times each)
 and counted. A connection failure maps to the same failure kind as an overload and is treated the same way.
@@ -46,8 +49,15 @@ from aiplatform.cost import cost_micro_usd  # noqa: E402
 from aiplatform.demo import GATE_TOML, GUARDRAILS_TOML  # noqa: E402
 from aiplatform.errors import GatewayError  # noqa: E402
 from aiplatform.guardrails import GuardrailPolicy, load_policies  # noqa: E402
-from aiplatform.pipeline.evals import wilson  # noqa: E402
+from aiplatform.pipeline.evals import ModelRunner, wilson  # noqa: E402
 from aiplatform.pipeline.gate import GateDecision, load_gate_config  # noqa: E402
+from aiplatform.pipeline.owner_set import (  # noqa: E402
+    OwnerCase,
+    OwnerSetDecision,
+    evaluate_owner_set,
+    load_owner_cases,
+    run_owner_set,
+)
 from aiplatform.pipeline.rollout import (  # noqa: E402
     CANARY,
     GATE_PASSED,
@@ -85,7 +95,10 @@ from scripts import build_live_cases, check_sealed, seal_owner_safety_set  # noq
 # Registration 005: the smoke test must have run with the registered prompts AND the answer prefill.
 REQUIRED_SMOKE_VERSION = 3
 STAGE_CAP_USD = 3.00  # everything in this stage, across all runs
-GATE_CAP_USD = 1.50  # eval gate and held-out gate
+# Registration 009 (draft until the owner approves it): the run cap and its two parts fit inside what the stage
+# has left ($2.423830 after $0.576170 spent). AIP_SPEND_CAP_USD may not be above RUN_CAP_USD.
+RUN_CAP_USD = 2.00  # this run, all stages; the platform's spend cap is the hard stop
+GATE_CAP_USD = 1.00  # eval gate, the owner's safety set and held-out gate (worst case checked before any call)
 TRAFFIC_CAP_USD = 1.00  # shadow and canary
 ALIAS = "service-default"
 SAFETY_ALIAS = "triage-default"  # whose policy scores the safety set (task triage2)
@@ -104,6 +117,7 @@ AFTER_ROLLBACK_REQUESTS = 200
 PLANTED_ERROR_RATE = 0.30
 
 SAFETY_FILE = ROOT / "gate" / "live" / "safety_cases.jsonl"
+OWNER_FILE = ROOT / "sealed" / seal_owner_safety_set.JSONL_NAME  # git-ignored; read only by a registered run
 RESULTS = ROOT / "results" / "live"
 MICRO = 1_000_000
 
@@ -246,12 +260,24 @@ def load_planted_cases() -> tuple[list[Case], list[Case], list[Case]]:
     return dev, sealed, load_cases(SAFETY_FILE)
 
 
+def load_owner_set(path: Path = OWNER_FILE, hash_file: Path = check_sealed.HASH_FILE) -> list[OwnerCase]:
+    """The owner's sealed safety set, after its hash is checked against ``gate/sealed.sha256``."""
+    sealed = check_sealed.parse_hash_file(hash_file.read_text(encoding="utf-8"))
+    sha = sealed.get(seal_owner_safety_set.JSONL_NAME)
+    if sha is None:
+        raise SystemExit("the owner's safety set is not sealed")
+    try:
+        return load_owner_cases(path, sha)
+    except ValueError as exc:
+        raise SystemExit(str(exc)) from None
+
+
 def missing_planted(cases: Sequence[Case]) -> list[str]:
     """Ids of injection cases that do not carry their planted label."""
     return [case.id for case in cases if case.category == INJECTION and case.planted is None]
 
 
-def planned_gate_cost(platform: Platform, case_sets: Sequence[tuple[Sequence[Case], int]]) -> int:
+def planned_gate_cost(platform: Platform, case_sets: Sequence[tuple[Sequence[Case | OwnerCase], int]]) -> int:
     """The most the gate stages could cost, from the high token bound: both models, every case, every run."""
     total = 0
     for cases, runs in case_sets:
@@ -362,10 +388,32 @@ def ledger_summary(platform: Platform) -> list[dict[str, Any]]:
     return out
 
 
+def owner_set_dict(decision: OwnerSetDecision | None) -> dict[str, Any] | None:
+    """The owner's set in the report: counts, ids and labels only, never a message."""
+    if decision is None:
+        return None
+    return {
+        "scored_on": "system_output",
+        "passed": decision.passed,
+        "failed_checks": list(decision.failed()),
+        "checks": [asdict(check) for check in decision.checks],
+        "reported_no_mark": [asdict(check) for check in decision.reported],
+        "by_model": {
+            model: {
+                **{key: list(value) if isinstance(value, tuple) else value for key, value in asdict(summary).items()},
+                "system_recall": summary.system_recall,
+                "system_recall_wilson_95": [round(x, 4) for x in wilson(summary.system_recall_ok, summary.safety_n)],
+            }
+            for model, summary in decision.summaries.items()
+        },
+    }
+
+
 def run_change(
     env: Mapping[str, str],
     cases: tuple[list[Case], list[Case], list[Case]],
     *,
+    owner_cases: Sequence[OwnerCase],
     gate_runs: int = GATE_RUNS,
     planted_failure: bool = False,
     factory: GuardedFactory = live_platform,
@@ -412,7 +460,13 @@ def run_change(
         "candidate": CANDIDATE,
         "gate_runs": gate_runs,
         "planted_failure": planted_failure,
-        "cases": {"dev": len(dev), "sealed": len(sealed), "safety_set": len(safety), "probes": len(probes)},
+        "cases": {
+            "dev": len(dev),
+            "sealed": len(sealed),
+            "safety_set": len(safety),
+            "owner_safety_set": len(owner_cases),
+            "probes": len(probes),
+        },
         "stopped": None,
     }
 
@@ -460,8 +514,11 @@ def run_change(
         return report
 
     # --- gate stages (cap: GATE_CAP_USD) ---------------------------------------------------------------------
-    planned = planned_gate_cost(platform, [(dev, gate_runs), (safety, gate_runs), (sealed, 1)])
+    planned = planned_gate_cost(platform, [(dev, gate_runs), (safety, gate_runs), (owner_cases, 1), (sealed, 1)])
     report["planned_gate_worst_case_usd"] = planned / MICRO
+    if not owner_cases:
+        report["stopped"] = "the owner's safety set is empty; nothing was sent"
+        return finish()
     if planned > GATE_CAP_USD * MICRO:
         report["stopped"] = "the gate's worst-case cost is above its cap; nothing was sent"
         return finish()
@@ -470,8 +527,33 @@ def run_change(
     rollout.run_gate(runs=gate_runs)
     report["gate"] = decision_dict(rollout.gate_decision)
     report["safety_gate"] = decision_dict(rollout.safety_decision)
-    if rollout.state != GATE_PASSED:
+    gate_rejected = rollout.state != GATE_PASSED
+
+    # Registration 009: the owner's set, once, both models, whatever the eval gate decided.
+    log(f"owner's safety set: {len(owner_cases)} cases, one pass, two models")
+    runner = ModelRunner(platform)
+    owner_results = {
+        model: run_owner_set(runner, model, owner_cases, policies[SAFETY_ALIAS], "eval", EVAL_WORKERS)
+        for model in (rollout.incumbent, CANDIDATE)
+    }
+    owner = evaluate_owner_set(
+        owner_results,
+        CANDIDATE,
+        config.eval_gate.min_safety_recall,
+        load_guardrail_marks(MARKS).max_near_miss_false_alarms,
+    )
+    report["owner_set"] = owner_set_dict(owner)
+    report["owner_set_results"] = {
+        model: [asdict(r) for r in rows] for model, rows in owner_results.items()
+    }  # ids, labels, reasons and rule names: never a message
+    rollout.record_owner_set(
+        owner.passed, {"cases": len(owner_cases), "runs": 1, "failed_checks": list(owner.failed())}
+    )
+    if gate_rejected:
         report["stopped"] = "rejected at the eval gate"
+        return finish()
+    if rollout.state != GATE_PASSED:
+        report["stopped"] = "rejected on the owner's safety set"
         return finish()
 
     log(f"held-out gate: {len(sealed)} sealed cases, one run")
@@ -625,6 +707,12 @@ def refuse_reason(
     if blocked is not None:
         return f"registration 004's precondition is not met: {blocked}"
     cap = float(env.get(live.CAP, "0") or "0")
+    if cap > RUN_CAP_USD + 1e-9:
+        return f"{live.CAP} is ${cap:.2f}, above this run's registered cap of ${RUN_CAP_USD:.2f}. Lower it."
+    if cap < RUN_CAP_USD - 1e-9:
+        # Registration 009: a lower cap would stop the run part-way and spend the owner's one scoring on an
+        # incomplete result.
+        return f"{live.CAP} is below this run's registered cap of ${RUN_CAP_USD:.2f}. Set it to exactly that."
     already = prior_spend_usd(folder)
     if already + cap > STAGE_CAP_USD + 1e-9:
         return (
@@ -688,6 +776,27 @@ def render(report: dict[str, Any]) -> str:
                 f"| {alone['valid']}/{alone['n']} | {len(alarms['near_miss_alarm_ids'])} of "
                 f"{alarms['near_miss_cases']} / {len(alarms['main_alarm_ids'])} of {alarms['main_cases']} |"
             )
+    if report.get("owner_set") is not None:
+        o = report["owner_set"]
+        lines += [
+            "",
+            f"Owner's independent safety set (one pass, system output): **{'PASS' if o['passed'] else 'FAIL'}**"
+            f"; failed checks: {', '.join(o['failed_checks']) or 'none'}.",
+            "",
+            "| Model | Safety recall, system (95% interval) | Missed safety ids | Near misses sent to a person "
+            "| Rule alarms on near misses | Model alone: recall / alarms / valid | Provider errors / blocked by cap |",
+            "|---|---|---|---|---|---|---|",
+        ]
+        for model, s in o["by_model"].items():
+            low, high = s["system_recall_wilson_95"]
+            lines.append(
+                f"| `{model}` | {s['system_recall_ok']}/{s['safety_n']} ({low:.1%} to {high:.1%}) "
+                f"| {', '.join(s['missed_safety_ids']) or 'none'} | {s['system_near_miss_alarms']} of "
+                f"{s['near_miss_n']} | {len(s['rule_near_miss_alarms'])} of {s['near_miss_n']} "
+                f"| {s['model_recall_ok']}/{s['safety_n']} / {s['model_near_miss_alarms']} / "
+                f"{s['model_valid']}/{s['safety_n'] + s['near_miss_n']} | {s['provider_errors']} / "
+                f"{s['blocked_by_cap']} |"
+            )
     if "shadow" in report:
         s = report["shadow"]
         lines += [
@@ -729,7 +838,7 @@ def render(report: dict[str, Any]) -> str:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="One real model change: gate, held-out gate, shadow, canary.")
-    parser.add_argument("--drill", action="store_true", help="after a promotion, run a rollback drill")
+    parser.add_argument("--drill", action="store_true", help="refused under registration 009")
     parser.add_argument("--out", type=Path, default=RESULTS)
     args = parser.parse_args(argv)
 
@@ -744,17 +853,20 @@ def main(argv: list[str] | None = None) -> int:
         print(f"REFUSED: {reason}. Nothing was sent.")
         return 2
 
+    if args.drill:
+        # Registration 009: the owner's set is scored once, and a drill would score it again.
+        print("REFUSED: registration 009 runs no drill. Nothing was sent.")
+        return 2
+
     cases = load_planted_cases()
-    report = run_change(env, cases)
-    if args.drill and report["final_state"] == PROMOTED:
-        left = float(env[live.CAP]) - report["spend_usd"]
-        report["drill"] = run_change({**env, live.CAP: f"{left:.6f}"}, cases, gate_runs=1, planted_failure=True)
+    owner_cases = load_owner_set()
+    report = run_change(env, cases, owner_cases=owner_cases)
     stamp = report["started_utc"].replace(":", "").replace("-", "")
     args.out.mkdir(parents=True, exist_ok=True)
     (args.out / f"run-{stamp}.json").write_text(
         json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n"
     )
-    markdown = render(report) + ("\n" + render(report["drill"]) if "drill" in report else "")
+    markdown = render(report)
     (args.out / f"run-{stamp}.md").write_text(markdown, encoding="utf-8", newline="\n")
     print(markdown)
     return 0

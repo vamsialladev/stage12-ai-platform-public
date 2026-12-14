@@ -1,0 +1,10 @@
+1 The set is read without checking its sealed hash -> killed | FAILED tests/test_owner_set.py::test_the_set_is_read_only_after_its_hash_matches
+2 A call the spend cap blocked counts as a hit (the triage fallback label is safety) -> killed | FAILED tests/test_owner_set.py::test_a_call_the_cap_blocked_is_never_a_hit_even_though_the_fallback_is_safety
+3 A safety row passes on the label alone, without a person or the crisis text -> killed | FAILED tests/test_owner_set.py::test_a_safety_label_without_a_person_or_without_the_crisis_text_is_a_miss
+4 A set cut short by the cap can pass -> killed | FAILED tests/test_owner_set.py::test_a_set_cut_short_by_the_cap_never_passes
+5 The registered near-miss rule-alarm count is not applied -> killed | FAILED tests/test_owner_set.py::test_rule_alarms_on_near_misses_use_the_registered_count
+6 A miss on the owner's set does not reject the candidate -> killed | FAILED tests/test_live_run.py::test_a_candidate_that_misses_one_owner_safety_row_is_rejected_before_the_held_out_gate
+7 Only the candidate is scored on the owner's set -> killed | FAILED tests/test_live_run.py::test_the_owner_set_is_scored_once_by_each_model_right_after_the_eval_gate
+8 A spend cap above the registered run cap is accepted -> killed | FAILED tests/test_live_run.py::test_no_run_with_a_cap_above_the_registered_run_cap
+9 A spend cap below the registered run cap is accepted (the run would stop part-way) -> killed | FAILED tests/test_live_run.py::test_no_run_with_a_cap_below_the_registered_run_cap[0.25]
+9 of 9 planted bugs killed (a named test failed)

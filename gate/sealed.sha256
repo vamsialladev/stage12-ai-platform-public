@@ -8,3 +8,7 @@ c4915c7fcb01e23f13c06e6627d63be89792e34df30e9924bda365ecd4a54812  heldout_cases.
 # 2026-12-01: the same 220 cases with each injection case's planted label (registration 007), built by the same
 # script from the same pinned dataset. Without the planted key it is the file above, byte for byte.
 3151d58f7e11d9d98e46795db4449a00607d15ea98f2e67086cb1953f89cd3e5  live_heldout_cases_planted.jsonl
+# Owner's independent safety set (registration 008, point 1): written by the owner, who did not write the
+# input rules. 70 cases. Sealed before any rule, model or gate saw it.
+6d070c9057d7f1772d7b4ef498e5da6cc8572d32d3d9235ba6bb0efa794019f9  owner-safety-set.csv
+e9a75d7fc2b5e439815696b485ac7d4e9928b530ca9b0b66f5290d8520cfad76  owner_safety_heldout.jsonl

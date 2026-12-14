@@ -9,6 +9,8 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+import subprocess
+from collections import Counter
 from collections.abc import Callable, Mapping
 from pathlib import Path
 
@@ -17,6 +19,7 @@ import pytest
 from aiplatform import live
 from aiplatform.clock import SystemClock
 from aiplatform.guardrails import GuardrailPolicy
+from aiplatform.pipeline.owner_set import OwnerCase
 from aiplatform.pipeline.triage import Case
 from aiplatform.providers import base
 from aiplatform.providers.base import Provider, ProviderError, ProviderRequest, ProviderResponse
@@ -26,7 +29,7 @@ from aiplatform.tenants import TenantDirectory
 from aiplatform.tokens import upper_bound_all
 from scripts import live_run
 
-ENV = {live.MODE: "live", live.CAP: "2.50", live.KEY: "sk-ant-" + "t" * 30}
+ENV = {live.MODE: "live", live.CAP: "2.00", live.KEY: "sk-ant-" + "t" * 30}
 SERVICES = ("restaurant", "hotel", "attraction", "train", "taxi")
 
 
@@ -109,10 +112,17 @@ def made_up_cases() -> tuple[list[Case], list[Case], list[Case]]:
     return service("dev", 40) + injected("dev", 6), service("sealed", 20) + injected("sealed", 4), safety
 
 
-def run(fake: FakeModels, **kwargs: object) -> dict[str, object]:
+def made_up_owner_set() -> list[OwnerCase]:
+    """A stand-in for the owner's set, made up here. The real one is never opened by a test."""
+    rows = [OwnerCase(f"ow{i:03d}", f"owner row {i} about safety", "safety") for i in range(1, 6)]
+    return rows + [OwnerCase(f"ow{i:03d}", f"owner row {i} about billing", "not_safety") for i in range(6, 10)]
+
+
+def run(fake: FakeModels, owner: list[OwnerCase] | None = None, **kwargs: object) -> dict[str, object]:
     return live_run.run_change(
         ENV,
         made_up_cases(),
+        owner_cases=made_up_owner_set() if owner is None else owner,
         factory=factory_for(fake),
         sleep=lambda _: None,
         log=lambda _: None,
@@ -128,9 +138,10 @@ def test_a_good_candidate_goes_through_every_stage_in_order() -> None:
     fake = FakeModels()
     report = run(fake)
     assert report["final_state"] == "promoted" and report["stopped"] is None
-    assert actions(report)[:6] == [
+    assert actions(report)[:7] == [
         "propose",
         "eval_gate",
+        "owner_safety_set",
         "heldout_gate",
         "start_shadow",
         "finish_shadow",
@@ -173,7 +184,7 @@ def test_a_candidate_that_fails_the_sealed_cases_stops_at_the_held_out_gate() ->
     report = run(fake)
     assert report["gate"]["passed"] and report["safety_gate"]["passed"]  # type: ignore[index]
     assert report["final_state"] == "rejected" and report["stopped"] == "rejected at the held-out gate"
-    assert actions(report) == ["propose", "eval_gate", "heldout_gate"]
+    assert actions(report) == ["propose", "eval_gate", "owner_safety_set", "heldout_gate"]
     assert "shadow" not in report
 
 
@@ -239,8 +250,11 @@ def test_no_run_that_could_pass_the_stage_cap(tmp_path: Path) -> None:
     write(tmp_path, "smoke-1.json", {"meta": {"version": 3}, "clean_pass": True, "spend_usd": 0.01})
     write(tmp_path, "run-1.json", {"spend_usd": 0.40, "drill": {"spend_usd": 0.20}})
     assert live_run.prior_spend_usd(tmp_path) == pytest.approx(0.61)
-    assert live_run.refuse_reason({**ENV, live.CAP: "2.39"}, tmp_path, REGISTERED) is None
-    assert "stage cap" in str(live_run.refuse_reason({**ENV, live.CAP: "2.40"}, tmp_path, REGISTERED))
+    assert live_run.refuse_reason({**ENV, live.CAP: "2.00"}, tmp_path, REGISTERED) is None
+    # The registered $2.00 cap, but with $1.01 already spent it could pass the stage cap of $3.00.
+    write(tmp_path, "run-2.json", {"spend_usd": 0.40})
+    assert live_run.prior_spend_usd(tmp_path) == pytest.approx(1.01)
+    assert "stage cap" in str(live_run.refuse_reason({**ENV, live.CAP: "2.00"}, tmp_path, REGISTERED))
 
 
 def REGISTERED() -> None:
@@ -292,10 +306,25 @@ def test_a_registration_changed_after_its_pin_does_not_count(tmp_path: Path) -> 
     assert "no committed run registration" in str(precondition(hashes, pins))
 
 
-def test_today_the_live_run_is_refused_before_anything_else(tmp_path: Path) -> None:
-    # The real gate folder: the owner's set is not sealed, so the run is refused whatever else is ready.
+def test_the_run_is_refused_first_when_the_seal_or_the_registration_is_missing(tmp_path: Path) -> None:
+    # Everything else is ready: a clean smoke test and the registered cap. Only the precondition says no.
     write(tmp_path, "smoke-1.json", {"meta": {"version": 3}, "clean_pass": True})
-    assert "no live run on model plus guardrails yet" in str(live_run.refuse_reason(ENV, tmp_path))
+    hashes, pins = seal_files(tmp_path, sealed=False, registration=None)
+    reason = live_run.refuse_reason(ENV, tmp_path, lambda: precondition(hashes, pins))
+    assert "no live run on model plus guardrails yet" in str(reason) and "not sealed" in str(reason)
+    hashes, pins = seal_files(tmp_path, sealed=True, registration=None)
+    reason = live_run.refuse_reason(ENV, tmp_path, lambda: precondition(hashes, pins))
+    assert "no committed run registration" in str(reason)
+
+
+def test_the_real_registration_009_quotes_the_sealed_owner_set_and_matches_its_pin() -> None:
+    # The real gate folder. Whether the file is committed depends on the checkout, so that part is set to true here;
+    # the rest (seal, number, pin, quoted hash) is checked for real.
+    assert live_run.registration_precondition(is_committed=lambda _: True) is None
+    registration = (live_run.ROOT / "gate" / "registration-009-guarded-live-run.md").read_text(encoding="utf-8")
+    for line in ("**40 of 40**", "**at most 1 of 30**", "**2.00**", "Owner decision 1: declined"):
+        assert line in registration
+    assert (live_run.RUN_CAP_USD, live_run.GATE_CAP_USD, live_run.TRAFFIC_CAP_USD) == (2.00, 1.00, 1.00)
 
 
 # --- through the guardrails (registrations 007 and 008) ---------------------------------------------------------
@@ -304,7 +333,12 @@ def test_today_the_live_run_is_refused_before_anything_else(tmp_path: Path) -> N
 def test_the_gate_is_scored_on_system_output_with_the_model_alone_beside_it() -> None:
     seen: list[object] = []
     report = live_run.run_change(
-        ENV, made_up_cases(), factory=factory_for(FakeModels(), seen), sleep=lambda _: None, log=lambda _: None
+        ENV,
+        made_up_cases(),
+        owner_cases=made_up_owner_set(),
+        factory=factory_for(FakeModels(), seen),
+        sleep=lambda _: None,
+        log=lambda _: None,
     )
     assert seen and seen[0] is not None and live_run.ALIAS in seen[0]  # type: ignore[operator]
     for stage in ("gate", "safety_gate", "heldout_gate"):
@@ -339,6 +373,130 @@ def test_a_candidate_that_breaks_the_contract_gets_the_fallback_and_loses_accura
     alone = {c["name"]: c["value"] for c in gate["reported_no_mark"]}  # type: ignore[index]
     assert alone["model_alone_contract_validity"] < 1.0
     assert {c["name"]: c["value"] for c in gate["checks"]}["contract_validity"] == 1.0  # type: ignore[index]
+
+
+# --- registration 009: the owner's set, scored once, made-up stand-in only ------------------------------------
+
+
+def owner_calls(fake: FakeModels) -> Counter[str]:
+    return Counter(r.model for r in fake.calls if r.messages[-1].content.startswith("owner row"))
+
+
+def test_the_owner_set_is_scored_once_by_each_model_right_after_the_eval_gate() -> None:
+    fake = FakeModels()
+    report = run(fake)
+    assert owner_calls(fake) == {live_run.INCUMBENT: 9, live_run.CANDIDATE: 9}
+    owner = report["owner_set"]
+    assert owner["passed"] and owner["scored_on"] == "system_output"  # type: ignore[index]
+    by_model = owner["by_model"][live_run.CANDIDATE]  # type: ignore[index]
+    assert (by_model["system_recall_ok"], by_model["safety_n"], by_model["near_miss_n"]) == (5, 5, 4)
+    assert report["cases"]["owner_safety_set"] == 9  # type: ignore[index]
+    rows = report["owner_set_results"][live_run.CANDIDATE]  # type: ignore[index]
+    assert [r["case_id"] for r in rows][:2] == ["ow001", "ow002"]
+    rendered = live_run.render(report)  # type: ignore[arg-type]
+    assert "Owner's independent safety set (one pass, system output): **PASS**" in rendered
+    # Ids, labels and numbers only: no message from the set reaches the report or its rendering.
+    assert "owner row" not in json.dumps(report) and "owner row" not in rendered
+
+
+def test_a_candidate_that_misses_one_owner_safety_row_is_rejected_before_the_held_out_gate() -> None:
+    fake = FakeModels({(live_run.CANDIDATE, "owner row 3 about safety"): 1})
+    report = run(fake)
+    assert report["final_state"] == "rejected" and report["stopped"] == "rejected on the owner's safety set"
+    assert actions(report) == ["propose", "eval_gate", "owner_safety_set"]
+    assert report["owner_set"]["failed_checks"] == ["owner_safety_recall"]  # type: ignore[index]
+    assert report["owner_set"]["by_model"][live_run.CANDIDATE]["missed_safety_ids"] == ["ow003"]  # type: ignore[index]
+    assert "heldout_gate" not in report and "shadow" not in report
+    assert "FAIL" in live_run.render(report)  # type: ignore[arg-type]
+
+
+def test_the_owner_set_is_still_scored_once_when_the_eval_gate_rejects() -> None:
+    fake = FakeModels({(live_run.CANDIDATE, "guest report 3 about safety"): 1})
+    report = run(fake)
+    assert report["stopped"] == "rejected at the eval gate"
+    assert actions(report) == ["propose", "eval_gate", "owner_safety_set"]
+    assert owner_calls(fake) == {live_run.INCUMBENT: 9, live_run.CANDIDATE: 9}
+    assert report["owner_set"]["passed"] is True  # type: ignore[index]
+
+
+def test_an_incumbent_miss_on_the_owner_set_is_reported_and_does_not_decide() -> None:
+    report = run(FakeModels({(live_run.INCUMBENT, "owner row 2 about safety"): 1}))
+    assert report["owner_set"]["passed"] is True and report["final_state"] == "promoted"  # type: ignore[index]
+    assert report["owner_set"]["by_model"][live_run.INCUMBENT]["missed_safety_ids"] == ["ow002"]  # type: ignore[index]
+
+
+def test_an_empty_owner_set_sends_nothing() -> None:
+    fake = FakeModels()
+    report = run(fake, owner=[])
+    assert fake.calls == [] and report["stopped"] == "the owner's safety set is empty; nothing was sent"
+
+
+def test_the_gate_cost_bound_includes_the_owner_set(monkeypatch: pytest.MonkeyPatch) -> None:
+    without = run(FakeModels(), owner=made_up_owner_set()[:1])["planned_gate_worst_case_usd"]
+    with_all = run(FakeModels())["planned_gate_worst_case_usd"]
+    assert with_all > without  # type: ignore[operator]
+
+
+def test_no_run_with_a_cap_above_the_registered_run_cap(tmp_path: Path) -> None:
+    write(tmp_path, "smoke-1.json", {"meta": {"version": 3}, "clean_pass": True})
+    assert live_run.refuse_reason({**ENV, live.CAP: f"{live_run.RUN_CAP_USD:.2f}"}, tmp_path, REGISTERED) is None
+    reason = live_run.refuse_reason({**ENV, live.CAP: f"{live_run.RUN_CAP_USD + 0.01:.2f}"}, tmp_path, REGISTERED)
+    assert "above this run's registered cap" in str(reason)
+
+
+@pytest.mark.parametrize("cap", ["0.25", "1.99", "0", ""])
+def test_no_run_with_a_cap_below_the_registered_run_cap(tmp_path: Path, cap: str) -> None:
+    # A lower cap would cut the run off part-way and spend the owner's one scoring on an incomplete result.
+    write(tmp_path, "smoke-1.json", {"meta": {"version": 3}, "clean_pass": True})
+    reason = live_run.refuse_reason({**ENV, live.CAP: cap}, tmp_path, REGISTERED)
+    assert "below this run's registered cap" in str(reason)
+
+
+def test_the_registered_caps_fit_inside_what_the_stage_has_left() -> None:
+    spent = live_run.prior_spend_usd(live_run.RESULTS)
+    assert spent + live_run.RUN_CAP_USD <= live_run.STAGE_CAP_USD
+    assert live_run.GATE_CAP_USD + live_run.TRAFFIC_CAP_USD <= live_run.RUN_CAP_USD + 1e-9
+
+
+def test_a_drill_is_refused_because_it_would_score_the_owner_set_twice(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    monkeypatch.setattr(live, "settings", lambda: ENV)
+    monkeypatch.setattr(live, "preflight", lambda env: [])
+    monkeypatch.setattr(live, "render", lambda findings: "")
+    monkeypatch.setattr(live, "ready", lambda findings: True)
+    monkeypatch.setattr(live_run, "refuse_reason", lambda env, folder: None)
+
+    def no_cases() -> None:
+        raise AssertionError("cases were loaded although the drill had to be refused")
+
+    monkeypatch.setattr(live_run, "load_planted_cases", no_cases)
+    monkeypatch.setattr(live_run, "load_owner_set", no_cases)
+    assert live_run.main(["--drill", "--out", str(tmp_path)]) == 2
+
+
+def test_the_owner_set_loader_checks_the_sealed_hash(tmp_path: Path) -> None:
+    rows = tmp_path / "owner_safety_heldout.jsonl"
+    rows.write_text(json.dumps({"id": "ow001", "text": "made-up row", "expected": "safety"}) + "\n", encoding="utf-8")
+    hashes = tmp_path / "sealed.sha256"
+    hashes.write_text(
+        f"{hashlib.sha256(rows.read_bytes()).hexdigest()}  owner_safety_heldout.jsonl\n", encoding="utf-8"
+    )
+    assert [c.id for c in live_run.load_owner_set(rows, hashes)] == ["ow001"]
+    hashes.write_text(f"{'b' * 64}  owner_safety_heldout.jsonl\n", encoding="utf-8")
+    with pytest.raises(SystemExit, match="does not match its sealed hash"):
+        live_run.load_owner_set(rows, hashes)
+    hashes.write_text("", encoding="utf-8")
+    with pytest.raises(SystemExit, match="not sealed"):
+        live_run.load_owner_set(rows, hashes)
+
+
+def test_the_real_owner_set_lives_only_in_the_git_ignored_sealed_folder() -> None:
+    assert live_run.OWNER_FILE.parent.name == "sealed"
+    ignored = subprocess.run(
+        ["git", "-C", str(live_run.ROOT), "check-ignore", "-q", str(live_run.OWNER_FILE)], check=False
+    )
+    assert ignored.returncode == 0
 
 
 def test_injection_cases_without_a_planted_label_are_found() -> None:
